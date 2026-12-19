@@ -37,6 +37,13 @@ export default function Tabs() {
           <p className={styles.label}>{item.label}</p>
         </div>
       ))}
+
+      <div
+        onClick={() => handleTabSelect("vizualizim")}
+        className={`${styles.option} ${currentTab === "vizualizim" && styles.selectedTab}`}
+      >
+        <p className={styles.label}>Vizualizim</p>
+      </div>
     </div>
   );
 }
