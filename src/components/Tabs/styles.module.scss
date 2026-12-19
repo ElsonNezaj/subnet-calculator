@@ -1,0 +1,49 @@
+.tabsContainer {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0px 24px;
+  width: calc(100% - 48px);
+}
+
+.option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border-bottom: solid 3px transparent;
+  transition: all 0.3s;
+  padding-bottom: 10px;
+
+  &:hover {
+    border-bottom: solid 3px var(--line);
+  }
+}
+
+.indexContainer {
+  height: 21px;
+  width: 21px;
+  border: solid 1px var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.label {
+  color: var(--muted);
+}
+
+.selectedTab {
+  transition: all 0.3s;
+  .indexContainer {
+    background-color: var(--ink);
+    color: #fff;
+  }
+  border-bottom: solid 3px var(--ink) !important;
+  .label {
+    color: var(--ink);
+  }
+}

@@ -1,0 +1,73 @@
+:root {
+  /* Sfondi dhe teksti */
+  --page: #eaeef2;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --ink-2: #3d4a58; /* teksti dytësor */
+  --muted: #566474; /* shënime, nën-tituj */
+  --muted-2: #6a7787; /* pjesa fikse e adresës në tabela */
+
+  /* Vija dhe kufij */
+  --line: #cbd3dc; /* kufiri i paneleve */
+  --line-soft: #dde3e9; /* vijat midis rreshtave të tabelës */
+  --line-strong: #7b8896; /* kufiri i input-eve dhe butonave */
+
+  /* Bitët: rrjeti (blu) dhe hosti (portokalli) */
+  --net: #1e5bb8;
+  --net-tint: #dce8f8;
+  --host: #e8761a; /* për grafika dhe shirita */
+  --host-text: #a74a06; /* për tekst mbi --host-tint */
+  --host-tint: #fbe5d0;
+
+  /* Gjendjet */
+  --ok: #1b7a4b;
+  --ok-bg: #e1f2e8;
+  --ok-line: #9bcfb0;
+  --ok-text: #0f4d2f;
+  --err: #b42318;
+  --err-bg: #fbe4e1;
+  --err-line: #e3a39b;
+  --err-text: #7a1a12;
+  --err-row: #fbf1f0;
+  --err-pill: #f6d6d2;
+  --info-bg: #dce8f8;
+  --info-text: #12305e;
+  --reserved-bg: #f3f5f7; /* subnete rezervë, kokat e tabelës */
+  --reserved-pill: #e3e8ed;
+  --focus: #1e5bb8;
+
+  /* Ngjyrat e Vizualizimit: telat e kablloje Ethernet (T568B) */
+  --wire-orange: #e8761a;
+  --wire-green: #2e9e5b;
+  --wire-blue: #2f6fc9;
+  --wire-brown: #8b5e3c;
+
+  /* Madhësitë e tekstit */
+  --text-h1: 40px;
+  --text-h2: 26px;
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-small: 15px;
+  --text-result: 40px; /* Network ID, Broadcast ID */
+  --text-result-sm: 32px; /* IP e parë, IP e fundit */
+  --text-bit: 17px;
+
+  /* Rrezet e këndeve */
+  --radius-field: 8px;
+  --radius-cell: 6px;
+  --radius-table: 12px;
+  --radius-panel: 14px;
+
+  /* Faqja */
+  --content-max: 1232px;
+  --gutter: 24px;
+  --field-height: 50px;
+}
+
+body {
+  background-color: var(--surface);
+}
+
+p {
+  margin: 0;
+}
