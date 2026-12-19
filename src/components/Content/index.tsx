@@ -1,3 +1,4 @@
+import TabContentShell from "../TabContentShell";
 import Tabs from "../Tabs";
 import style from "./styles.module.scss";
 
@@ -9,6 +10,7 @@ export default function Container() {
         <p className={style.lenda}>Rjeta Kompjuterike</p>
       </div>
       <Tabs />
+      <TabContentShell />
     </div>
   );
 }
