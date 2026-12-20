@@ -1,0 +1,133 @@
+.container {
+  min-height: 140px;
+  width: calc(100% - 24px);
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: var(--radius-panel);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ipLabel {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.legendContainer {
+  display: flex;
+  gap: 12px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.net {
+  height: 21px;
+  width: 21px;
+  background-color: var(--net-tint);
+  border: var(--net) solid 1px;
+  border-radius: var(--radius-cell);
+}
+
+.host {
+  height: 21px;
+  width: 21px;
+  background-color: var(--host-tint);
+  border: var(--host) solid 1px;
+  border-radius: var(--radius-cell);
+}
+
+.infoContainer {
+  height: 100%;
+  width: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ipContainer {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(140px - 20px);
+}
+
+.infoText {
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+
+.ipBlock {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--net-tint);
+  color: var(--net);
+  font-weight: bold;
+  font-size: var(--text-bit);
+  border-radius: var(--radius-cell);
+  margin-right: 6px;
+}
+
+.hostBlock {
+  background-color: var(--host-tint);
+  color: var(--host-text);
+}
+
+.emptyBlock {
+  width: 30px;
+}
+
+.divider {
+  height: 50px;
+  width: 50px;
+  background-color: black;
+  margin-right: 6px;
+}
+
+.bitsWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.rangeBar {
+  position: absolute;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.netBar {
+  background-color: var(--net);
+}
+
+.hostBar {
+  background-color: var(--host);
+}
+
+.rangeLabel {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.netLabel {
+  color: var(--net);
+}
+
+.hostLabel {
+  color: var(--host-text);
+}

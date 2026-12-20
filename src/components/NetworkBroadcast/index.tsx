@@ -1,4 +1,5 @@
 import { useDebounce } from "../../debounce";
+import BinaryView from "../../shared/BinaryView";
 import CustomInput from "../../shared/CustomInput";
 import useNetworkStore, {
   type ErrorMessage,
@@ -81,6 +82,7 @@ export default function NetworkBroadcast() {
           className={styles.input}
         />
       </div>
+      <BinaryView cidr={cidr} ipAddress={ipAddress} subnetMask={subnetmask} />
     </div>
   );
 }
