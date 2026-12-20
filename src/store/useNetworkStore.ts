@@ -28,7 +28,7 @@ const useNetworkStore = create<NetworkStore>()((set) => ({
 
   handleCidrUpdate: (value: number | null) => {
     if (value === null) {
-      set(() => ({ cidr: null }));
+      set(() => ({ cidr: null, subnetmask: "" }));
       return;
     }
     const subnetMaskFromCidr = calculateSubnetMaskFromCidr(value);
