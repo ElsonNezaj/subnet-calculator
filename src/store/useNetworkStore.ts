@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import { calculateSubnetMaskFromCidr, formAddressFromOctates } from "../utils";
+import {
+  calculateCidrFromMask,
+  calculateSubnetMaskFromCidr,
+  formAddressFromOctates,
+  isSubnetmaskValid,
+} from "../utils";
 
 type NetworkStore = {
   ipAddress: string;
@@ -55,10 +60,19 @@ const useNetworkStore = create<NetworkStore>()((set) => ({
       ipAddress: value,
     }));
   },
-  handleSubnetMaskUpdate: (value: string) =>
-    set(() => ({
-      subnetmask: value,
-    })),
+  handleSubnetMaskUpdate: (value: string) => {
+    if (isSubnetmaskValid(value)) {
+      const cidr = calculateCidrFromMask(value);
+      set(() => ({
+        subnetmask: value,
+        cidr: cidr,
+      }));
+    } else {
+      set(() => ({
+        subnetmask: value,
+      }));
+    }
+  },
 }));
 
 export default useNetworkStore;

@@ -43,6 +43,18 @@ export const calculateSubnetMaskFromCidr = (
   return result.slice(0, result.length - 1);
 };
 
+export const calculateCidrFromMask = (mask: string): number => {
+  const octates = mask.split(".");
+  let positiveBitsCount = 0;
+  for (const octate of octates) {
+    const binary = convertDecimalToBinary(Number(octate));
+    for (const char of binary) {
+      if (char === "1") positiveBitsCount++;
+    }
+  }
+  return positiveBitsCount;
+};
+
 export const isSubnetmaskValid = (mask: string): boolean => {
   const parts = mask.split(".");
   if (parts.length !== 4) return false;
