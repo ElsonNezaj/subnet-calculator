@@ -19,8 +19,8 @@ export default function NetworkBroadcast() {
     handleSubnetChange(value);
   };
 
-  const handleCidrInputUpdate = (value: number) => {
-    handleCidrUpdate(value);
+  const handleCidrInputUpdate = (value: string) => {
+    handleCidrUpdate(value === "" ? null : Number(value));
   };
 
   return (
@@ -56,7 +56,7 @@ export default function NetworkBroadcast() {
           max={32}
           min={1}
           value={cidr ?? ""}
-          onChange={(e) => handleCidrInputUpdate(Number(e.target.value))}
+          onChange={(e) => handleCidrInputUpdate(e.target.value)}
           containerClassname={styles.prefixInputContainer}
           className={styles.input}
         />

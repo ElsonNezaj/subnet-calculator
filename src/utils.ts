@@ -36,6 +36,7 @@ export const formAddressFromOctates = (octates: string[]): string => {
 export const calculateSubnetMaskFromCidr = (
   cidr: number,
 ): string | undefined => {
+  if (!Number.isInteger(cidr) || cidr < 0 || cidr > 32) return undefined;
   const hostBits = 32 - cidr;
   const subnetmask = "1".repeat(cidr) + "0".repeat(hostBits);
   const result = subnetmask.replace(/(.{8})/g, "$1.");

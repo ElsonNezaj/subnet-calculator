@@ -11,7 +11,7 @@ type NetworkStore = {
   // Store Actions
   handleIpAddressUpdate: (value: string) => void;
   handleSubnetMaskUpdate: (value: string) => void;
-  handleCidrUpdate: (value: number) => void;
+  handleCidrUpdate: (value: number | null) => void;
 };
 
 export type ErrorMessage = {
@@ -26,7 +26,11 @@ const useNetworkStore = create<NetworkStore>()((set) => ({
   isThrowingError: false,
   error: undefined,
 
-  handleCidrUpdate: (value: number) => {
+  handleCidrUpdate: (value: number | null) => {
+    if (value === null) {
+      set(() => ({ cidr: null }));
+      return;
+    }
     const subnetMaskFromCidr = calculateSubnetMaskFromCidr(value);
     if (subnetMaskFromCidr) {
       const octates = subnetMaskFromCidr?.split(".");
