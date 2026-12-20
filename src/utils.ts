@@ -42,3 +42,31 @@ export const calculateSubnetMaskFromCidr = (
   const result = subnetmask.replace(/(.{8})/g, "$1.");
   return result.slice(0, result.length - 1);
 };
+
+export const isSubnetmaskValid = (mask: string): boolean => {
+  const parts = mask.split(".");
+  if (parts.length !== 4) return false;
+  if (!parts.every((p) => /^\d{1,3}$/.test(p))) return false;
+
+  const octets = parts.map(Number);
+  let seenPartial = false;
+  for (const octet of octets) {
+    if (!SUBNETMASK_VALID_VALUES.includes(octet)) return false;
+    if (seenPartial && octet !== 0) return false;
+    if (octet !== 255) seenPartial = true;
+  }
+  return true;
+};
+
+export const isIpAddressValid = (value: string) => {
+  const parts = value.split(".");
+  if (parts.length !== 4) return false;
+  if (!parts.every((p) => /^\d{1,3}$/.test(p))) return false;
+
+  const octets = parts.map(Number);
+  if (octets[0] === 0) return false;
+  for (const octet of octets) {
+    if (octet > 255 || octet < 0) return false;
+  }
+  return true;
+};
