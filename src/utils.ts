@@ -23,14 +23,7 @@ export const convertBinaryToDecimal = (binary: string): number => {
 };
 
 export const formAddressFromOctates = (octates: string[]): string => {
-  let ipAddress = "";
-
-  octates.forEach((octate) => {
-    const decimalValue = convertBinaryToDecimal(octate);
-    ipAddress = ipAddress + decimalValue + ".";
-  });
-
-  return ipAddress;
+  return octates.map((octate) => convertBinaryToDecimal(octate)).join(".");
 };
 
 export const calculateSubnetMaskFromCidr = (
@@ -81,4 +74,52 @@ export const isIpAddressValid = (value: string) => {
     if (octet > 255 || octet < 0) return false;
   }
   return true;
+};
+
+const convertIpHostForNetworkId = (
+  hostBits: number,
+  cidr: number,
+  binaryAddress: string,
+) => {
+  const binary = binaryAddress.slice(0, cidr) + "0".repeat(hostBits);
+  return binary;
+};
+
+const convertIpHostForBroadcastId = (
+  hostBits: number,
+  cidr: number,
+  binaryAddress: string,
+) => {
+  const binary = binaryAddress.slice(0, cidr) + "1".repeat(hostBits);
+  return binary;
+};
+
+export const findNetworkIdBroadCastId = (
+  ipAddres: string,
+  cidr: number,
+  type: string,
+) => {
+  const ipParts = ipAddres.split(".");
+  let binaryAddress = "";
+  ipParts.forEach((item) => {
+    const binaryItem = convertDecimalToBinary(Number(item));
+    binaryAddress = binaryAddress + binaryItem;
+  });
+  const hostBits = 32 - cidr;
+  const networkBinary =
+    type === "network"
+      ? convertIpHostForNetworkId(hostBits, cidr, binaryAddress)
+      : convertIpHostForBroadcastId(hostBits, cidr, binaryAddress);
+
+  const octates: string[] = [];
+  let tempOctate = "";
+  for (let i = 0; i < networkBinary.length; i++) {
+    tempOctate = tempOctate + networkBinary[i];
+    if ((i + 1) % 8 === 0) {
+      octates.push(tempOctate);
+      tempOctate = "";
+    }
+  }
+  const networkId = formAddressFromOctates(octates);
+  return networkId;
 };

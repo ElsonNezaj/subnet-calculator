@@ -4,7 +4,11 @@ import CustomInput from "../../shared/CustomInput";
 import useNetworkStore, {
   type ErrorMessage,
 } from "../../store/useNetworkStore";
-import { isIpAddressValid, isSubnetmaskValid } from "../../utils";
+import {
+  findNetworkIdBroadCastId,
+  isIpAddressValid,
+  isSubnetmaskValid,
+} from "../../utils";
 
 import styles from "./styles.module.scss";
 
@@ -83,6 +87,24 @@ export default function NetworkBroadcast() {
         />
       </div>
       <BinaryView cidr={cidr} ipAddress={ipAddress} subnetMask={subnetmask} />
+      {isIpAddressValid(ipAddress) && isSubnetmaskValid(subnetmask) && cidr && (
+        <div className={styles.resultsContainer}>
+          <div className={styles.result}>
+            <p className={styles.resultTitle}>Network ID</p>
+            <p className={styles.resultValue}>
+              {findNetworkIdBroadCastId(ipAddress, cidr, "network")}
+            </p>
+            <p className={styles.footer}>Bitet e hostit behen 0</p>
+          </div>
+          <div className={styles.result}>
+            <p className={styles.resultTitle}>Broadcast ID</p>
+            <p className={styles.resultValue}>
+              {findNetworkIdBroadCastId(ipAddress, cidr, "broadcast")}
+            </p>
+            <p className={styles.footer}>Bitet e hostit behen 1</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
