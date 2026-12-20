@@ -1,5 +1,22 @@
+import {
+  lazy,
+  Suspense,
+  type ComponentType,
+  type LazyExoticComponent,
+} from "react";
+import useNavigationStore from "../../store/useNavigationStore";
 import styles from "./styles.module.scss";
 
+const SHELL_CONTENT: Record<string, LazyExoticComponent<ComponentType>> = {
+  network: lazy(() => import("../NetworkBroadcast")),
+};
+
 export default function TabContentShell() {
-  return <div className={styles.container}></div>;
+  const selectedTab = useNavigationStore((s) => s.currentTab);
+  const Content = SHELL_CONTENT[selectedTab];
+  return (
+    <div className={styles.container}>
+      <Suspense fallback={null}>{Content && <Content />}</Suspense>
+    </div>
+  );
 }

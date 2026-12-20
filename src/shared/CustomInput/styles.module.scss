@@ -1,0 +1,19 @@
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  color: var(--ink);
+  font-size: var(--text-lead);
+}
+
+.input {
+  border: solid 1px var(--muted);
+  border-radius: var(--radius-field);
+  height: 26px;
+  font-family: "Fredoka", sans-serif;
+  padding: 6px 12px;
+  font-size: var(--text-small);
+}
