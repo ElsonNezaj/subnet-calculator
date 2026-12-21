@@ -26,7 +26,7 @@ export default function ActiveHosts({ broadcastId, cidr, networkId }: IProps) {
         <div className={styles.reserved} />
         <div className={styles.activeHostsContainer}>
           <p className={styles.activeHostsLabel}>
-            {activeHosts} hoste te perdorshem
+            {activeHosts.toLocaleString("en-US")} hoste te perdorshem
           </p>
         </div>
         <div className={styles.reserved} />

@@ -79,7 +79,9 @@ export default function HostetUsable() {
           </div>
           <div className={styles.result}>
             <p className={styles.resultTitle}>Numri i hosteve</p>
-            <p className={styles.resultValue}>{2 ** (32 - cidr) - 2}</p>
+            <p className={styles.resultValue}>
+              {(2 ** (32 - cidr) - 2).toLocaleString("en-US")}
+            </p>
             <p className={styles.footer}>
               2<sup>{32 - cidr}</sup>-2:{32 - cidr} bit hosti, pa dy adresat e
               rezervuara
