@@ -1,6 +1,12 @@
+import ActiveHosts from "../../shared/ActiveHosts";
 import BinaryView from "../../shared/BinaryView";
 import CustomInput from "../../shared/CustomInput";
 import useUseableHostStore from "../../store/useUseableHostStore";
+import {
+  findBroadCastIdFromNetworkId,
+  isIpAddressValid,
+  isSubnetmaskValid,
+} from "../../utils";
 import styles from "./styles.module.scss";
 
 export default function HostetUsable() {
@@ -17,6 +23,8 @@ export default function HostetUsable() {
   const handleCidrUpdate = (value: string) => {
     handleCidr(value === "" ? null : Number(value));
   };
+
+  console.log(findBroadCastIdFromNetworkId(networkId, subnetMask));
 
   return (
     <div className={styles.container}>
@@ -46,6 +54,13 @@ export default function HostetUsable() {
         />
       </div>
       <BinaryView cidr={cidr} ipAddress={networkId} subnetMask={subnetMask} />
+      {isIpAddressValid(networkId) && isSubnetmaskValid(subnetMask) && cidr && (
+        <ActiveHosts
+          broadcastId={findBroadCastIdFromNetworkId(networkId, subnetMask)}
+          cidr={cidr}
+          networkId={networkId}
+        />
+      )}
     </div>
   );
 }

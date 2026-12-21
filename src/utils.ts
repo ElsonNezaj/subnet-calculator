@@ -129,3 +129,50 @@ export const findNetworkIdBroadCastId = (
   const networkId = formAddressFromOctates(octates);
   return networkId;
 };
+
+export const findWildcardMask = (subnetMask: string) => {
+  let wildcard = "";
+  const subnetParts = subnetMask.split(".");
+  subnetParts.forEach((part) => {
+    const number = Number(part);
+    const remainder = 255 - number;
+    wildcard = wildcard + remainder + ".";
+  });
+  return wildcard.slice(0, wildcard.length - 1);
+};
+
+export const findBroadCastIdFromNetworkId = (
+  networkId: string,
+  subnetMask: string,
+) => {
+  const binaryNetworkId = networkId
+    .split(".")
+    .map((part) => convertDecimalToBinary(Number(part)))
+    .join("");
+  const binaryWildcardMask = findWildcardMask(subnetMask)
+    .split(".")
+    .map((part) => convertDecimalToBinary(Number(part)))
+    .join("");
+
+  const octates: string[] = [];
+  let tempOctate = "";
+
+  if (binaryNetworkId.length === 32 && binaryWildcardMask.length === 32) {
+    for (let index = 0; index < 32; index++) {
+      const wildcardBit = binaryWildcardMask[index];
+      const networkBit = binaryNetworkId[index];
+      if (networkBit === "1" || wildcardBit === "1") {
+        tempOctate = tempOctate + "1";
+      } else {
+        tempOctate = tempOctate + "0";
+      }
+      if ((index + 1) % 8 === 0) {
+        octates.push(tempOctate);
+        tempOctate = "";
+      }
+    }
+  }
+
+  const broadcastId = formAddressFromOctates(octates);
+  return broadcastId;
+};

@@ -1,0 +1,68 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reservedSection {
+  display: flex;
+  flex-direction: column;
+
+  &:last-child {
+    align-items: flex-end;
+  }
+}
+
+.ipLabel {
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+
+.subLabel {
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.chartContainer {
+  height: 100px;
+  width: 100%;
+  display: flex;
+  gap: 6px;
+}
+
+.activeHostsContainer {
+  width: 90%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--host);
+  border-radius: var(--radius-table);
+}
+
+.reserved {
+  height: 100%;
+  width: 5%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--line-strong),
+    var(--line) 10%,
+    var(--line-soft) 20%
+  );
+  border-radius: var(--radius-field);
+}
+
+.activeHostsLabel {
+  font-size: var(--text-lead);
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: 3px;
+}
