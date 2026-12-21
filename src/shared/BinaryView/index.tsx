@@ -56,8 +56,13 @@ export default function BinaryView({ cidr, ipAddress, subnetMask }: IProps) {
     };
 
     // ResizeObserver calls measure once right away, then on every resize.
+    // Observe the blocks too: their size can change (styles applied late,
+    // font load, gap change) while the wrapper keeps the same size.
     const observer = new ResizeObserver(measure);
     observer.observe(wrapper);
+    wrapper
+      .querySelectorAll<HTMLElement>(`.${styles.ipBlock}`)
+      .forEach((block) => observer.observe(block));
     return () => observer.disconnect();
   }, [cidr, showBits, ipAddress]);
 
@@ -83,30 +88,21 @@ export default function BinaryView({ cidr, ipAddress, subnetMask }: IProps) {
           <div ref={bitsWrapperRef} className={styles.bitsWrapper}>
             <div className={styles.ipContainer}>
               {binaryIpAddres.map((bit, index) => {
-                if ((index + 1) % 8 === 0) {
-                  return (
-                    <Fragment key={index}>
-                      {index === cidr && <div className={styles.divider} />}
-                      <div
-                        className={`${styles.ipBlock} ${index + 1 > cidr && styles.hostBlock}`}
-                      >
-                        {bit}
-                      </div>
+                const isOctetEnd = (index + 1) % 8 === 0;
+                const isLastBit = index === binaryIpAddres.length - 1;
+                return (
+                  <Fragment key={index}>
+                    {index === cidr && <div className={styles.divider} />}
+                    <div
+                      className={`${styles.ipBlock} ${index + 1 > cidr && styles.hostBlock}`}
+                    >
+                      {bit}
+                    </div>
+                    {isOctetEnd && !isLastBit && (
                       <div className={styles.emptyBlock} />
-                    </Fragment>
-                  );
-                } else {
-                  return (
-                    <Fragment key={index}>
-                      {index === cidr && <div className={styles.divider} />}
-                      <div
-                        className={`${styles.ipBlock} ${index + 1 > cidr && styles.hostBlock}`}
-                      >
-                        {bit}
-                      </div>
-                    </Fragment>
-                  );
-                }
+                    )}
+                  </Fragment>
+                );
               })}
             </div>
             {spans && (

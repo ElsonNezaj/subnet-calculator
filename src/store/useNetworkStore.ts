@@ -41,7 +41,7 @@ const useNetworkStore = create<NetworkStore>()(
         }
         const subnetMaskFromCidr = calculateSubnetMaskFromCidr(value);
         if (subnetMaskFromCidr) {
-          const octates = subnetMaskFromCidr?.split(".");
+          const octates = subnetMaskFromCidr.split(".");
           const subnetmask = formAddressFromOctates(octates);
           set(() => ({
             cidr: value,

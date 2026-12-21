@@ -87,7 +87,9 @@
 }
 
 .emptyBlock {
-  width: 30px;
+  // Fixed gap between octets: never let flex shrink it next to the
+  // width: 100% bit blocks.
+  flex: 0 0 12px;
 }
 
 .divider {

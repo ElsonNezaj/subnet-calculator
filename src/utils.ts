@@ -4,6 +4,12 @@ export const SUBNETMASK_VALID_VALUES = [
   0, 128, 192, 224, 240, 248, 252, 254, 255,
 ];
 
+export const SUBNETMASK_BY_CLASS: Record<string, string> = {
+  a: "255.0.0.0",
+  b: "255.255.0.0",
+  c: "255.255.255.0",
+};
+
 // UTILS FUNCTIONS
 
 export const convertDecimalToBinary = (number: number): string => {
