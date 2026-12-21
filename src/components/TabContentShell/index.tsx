@@ -9,6 +9,7 @@ import styles from "./styles.module.scss";
 
 const SHELL_CONTENT: Record<string, LazyExoticComponent<ComponentType>> = {
   network: lazy(() => import("../NetworkBroadcast")),
+  hostet: lazy(() => import("../HostetUsable")),
 };
 
 export default function TabContentShell() {
