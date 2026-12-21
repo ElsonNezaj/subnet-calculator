@@ -176,3 +176,39 @@ export const findBroadCastIdFromNetworkId = (
   const broadcastId = formAddressFromOctates(octates);
   return broadcastId;
 };
+
+type Range = "firstIp" | "lastIp";
+
+export const getUsableIpRangeFromBinary = (
+  networkId: string,
+  broadcastId: string,
+): Record<Range, string> => {
+  const netBin = networkId
+    .split(".")
+    .map((part) => convertDecimalToBinary(Number(part)))
+    .join("");
+  const bcastBin = broadcastId
+    .split(".")
+    .map((part) => convertDecimalToBinary(Number(part)))
+    .join("");
+
+  const netInt = parseInt(netBin, 2);
+  const bcastInt = parseInt(bcastBin, 2);
+
+  if (bcastInt - netInt <= 1) {
+    return {
+      firstIp: networkId,
+      lastIp: broadcastId,
+    };
+  }
+
+  const firstBin = (netInt + 1).toString(2).padStart(32, "0");
+  const firstBinOctates = firstBin.match(/.{1,8}/g) ?? [];
+  const lastBin = (bcastInt - 1).toString(2).padStart(32, "0");
+  const lastBinOctates = lastBin.match(/.{1,8}/g) ?? [];
+
+  return {
+    firstIp: formAddressFromOctates(firstBinOctates),
+    lastIp: formAddressFromOctates(lastBinOctates),
+  };
+};

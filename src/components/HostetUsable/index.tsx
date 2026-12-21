@@ -4,6 +4,7 @@ import CustomInput from "../../shared/CustomInput";
 import useUseableHostStore from "../../store/useUseableHostStore";
 import {
   findBroadCastIdFromNetworkId,
+  getUsableIpRangeFromBinary,
   isIpAddressValid,
   isSubnetmaskValid,
 } from "../../utils";
@@ -24,7 +25,10 @@ export default function HostetUsable() {
     handleCidr(value === "" ? null : Number(value));
   };
 
-  console.log(findBroadCastIdFromNetworkId(networkId, subnetMask));
+  const { firstIp, lastIp } = getUsableIpRangeFromBinary(
+    networkId,
+    findBroadCastIdFromNetworkId(networkId, subnetMask),
+  );
 
   return (
     <div className={styles.container}>
@@ -60,6 +64,28 @@ export default function HostetUsable() {
           cidr={cidr}
           networkId={networkId}
         />
+      )}
+      {isIpAddressValid(networkId) && isSubnetmaskValid(subnetMask) && cidr && (
+        <div className={styles.resultsContainer}>
+          <div className={styles.result}>
+            <p className={styles.resultTitle}>IP e pare</p>
+            <p className={styles.resultValue}>{firstIp}</p>
+            <p className={styles.footer}>Network ID plus 1</p>
+          </div>
+          <div className={styles.result}>
+            <p className={styles.resultTitle}>IP e fundit</p>
+            <p className={styles.resultValue}>{lastIp}</p>
+            <p className={styles.footer}>Broadcast minus 1</p>
+          </div>
+          <div className={styles.result}>
+            <p className={styles.resultTitle}>Numri i hosteve</p>
+            <p className={styles.resultValue}>{2 ** (32 - cidr) - 2}</p>
+            <p className={styles.footer}>
+              2<sup>{32 - cidr}</sup>-2:{32 - cidr} bit hosti, pa dy adresat e
+              rezervuara
+            </p>
+          </div>
+        </div>
       )}
     </div>
   );
