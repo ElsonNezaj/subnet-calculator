@@ -3,7 +3,7 @@ import BinaryView from "../../shared/BinaryView";
 import CustomInput from "../../shared/CustomInput";
 import useUseableHostStore from "../../store/useUseableHostStore";
 import {
-  findBroadCastIdFromNetworkId,
+  findNetworkIdBroadCastId,
   getUsableIpRangeFromBinary,
   isIpAddressValid,
   isSubnetmaskValid,
@@ -25,10 +25,20 @@ export default function HostetUsable() {
     handleCidr(value === "" ? null : Number(value));
   };
 
-  const { firstIp, lastIp } = getUsableIpRangeFromBinary(
-    networkId,
-    findBroadCastIdFromNetworkId(networkId, subnetMask),
-  );
+  const isInputValid =
+    isIpAddressValid(networkId) && isSubnetmaskValid(subnetMask) && !!cidr;
+
+  const realNetworkId = isInputValid
+    ? findNetworkIdBroadCastId(networkId, cidr, "network")
+    : networkId;
+  const broadcastId = isInputValid
+    ? findNetworkIdBroadCastId(networkId, cidr, "broadcast")
+    : "";
+  const isHostAddress = isInputValid && realNetworkId !== networkId;
+
+  const { firstIp, lastIp } = isInputValid
+    ? getUsableIpRangeFromBinary(realNetworkId, broadcastId)
+    : { firstIp: "", lastIp: "" };
 
   return (
     <div className={styles.container}>
@@ -57,15 +67,25 @@ export default function HostetUsable() {
           onChange={(e) => handleCidrUpdate(e.target.value)}
         />
       </div>
-      <BinaryView cidr={cidr} ipAddress={networkId} subnetMask={subnetMask} />
-      {isIpAddressValid(networkId) && isSubnetmaskValid(subnetMask) && cidr && (
+      <BinaryView
+        cidr={cidr}
+        ipAddress={realNetworkId}
+        subnetMask={subnetMask}
+      />
+      {isHostAddress && (
+        <p className={styles.subText}>
+          {networkId} nuk eshte Network ID, por nje adrese hosti. Network ID i
+          rrjetit te saj eshte {realNetworkId}/{cidr}.
+        </p>
+      )}
+      {isInputValid && cidr && (
         <ActiveHosts
-          broadcastId={findBroadCastIdFromNetworkId(networkId, subnetMask)}
+          broadcastId={broadcastId}
           cidr={cidr}
-          networkId={networkId}
+          networkId={realNetworkId}
         />
       )}
-      {isIpAddressValid(networkId) && isSubnetmaskValid(subnetMask) && cidr && (
+      {isInputValid && cidr && (
         <div className={styles.resultsContainer}>
           <div className={styles.result}>
             <p className={styles.resultTitle}>IP e pare</p>

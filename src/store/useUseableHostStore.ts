@@ -76,6 +76,7 @@ const useUseableHostStore = create<UseableHostStore>()(
             subnetMask: "",
             networkId: value,
           }));
+          return;
         }
         const defaultSubnetMask = getDefaultSubnetMask(value);
         if (isSubnetmaskValid(defaultSubnetMask)) {
