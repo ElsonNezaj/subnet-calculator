@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.title {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 500;
+}
+
+.subTitle {
+  color: var(--muted);
+  font-size: var(--text-lead);
+}
+
+.inputsContainer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.input {
+  width: 20%;
+}

@@ -212,3 +212,39 @@ export const getUsableIpRangeFromBinary = (
     lastIp: formAddressFromOctates(lastBinOctates),
   };
 };
+
+export const findBorrowedBitsAndSubnetNumber = (
+  requestedSubnetNumber: number,
+  cidr: number,
+) => {
+  let borrowedBits = 0;
+  let borrowedError = false;
+  let newPrefix = cidr;
+  let totalHosts = 0;
+  let useableHosts = 0;
+  if (cidr !== null && requestedSubnetNumber !== null) {
+    const hostBits = 32 - cidr;
+    for (let i = 0; i < 8; i++) {
+      if (2 ** i >= requestedSubnetNumber) {
+        borrowedBits = i;
+        break;
+      }
+    }
+
+    if (borrowedBits > hostBits) {
+      borrowedError = true;
+    }
+
+    newPrefix = cidr + borrowedBits;
+    totalHosts = 2 ** (32 - newPrefix);
+    useableHosts = totalHosts - 2;
+  }
+  return {
+    borrowed: borrowedBits,
+    borrowedError: borrowedError,
+    subnetSize: 2 ** borrowedBits,
+    newPrefix: newPrefix,
+    totalHosts: totalHosts,
+    useableHosts: useableHosts,
+  };
+};
