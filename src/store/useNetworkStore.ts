@@ -79,7 +79,7 @@ const useNetworkStore = create<NetworkStore>()(
     }),
     {
       name: "network-broadcast",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => sessionStorage),
     },
   ),
 );

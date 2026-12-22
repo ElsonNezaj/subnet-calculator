@@ -95,7 +95,7 @@ const useUseableHostStore = create<UseableHostStore>()(
     }),
     {
       name: "usable-host",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => sessionStorage),
     },
   ),
 );

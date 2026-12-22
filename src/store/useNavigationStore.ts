@@ -17,7 +17,7 @@ const useNavigationStore = create<NavigationStore>()(
           currentTab: value,
         })),
     }),
-    { name: "navigation", storage: createJSONStorage(() => localStorage) },
+    { name: "navigation", storage: createJSONStorage(() => sessionStorage) },
   ),
 );
 
