@@ -86,6 +86,11 @@
   color: var(--host-text);
 }
 
+.borrowedBlock {
+  background-color: var(--net);
+  color: var(--surface);
+}
+
 .emptyBlock {
   // Fixed gap between octets: never let flex shrink it next to the
   // width: 100% bit blocks.
@@ -132,4 +137,19 @@
 
 .hostLabel {
   color: var(--host-text);
+}
+
+.borrowedBar {
+  background-color: var(--net);
+}
+
+.borrowedLabel {
+  color: var(--net);
+}
+
+.borrowed {
+  height: 21px;
+  width: 21px;
+  background-color: var(--net);
+  border-radius: var(--radius-cell);
 }

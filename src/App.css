@@ -18,6 +18,7 @@
   --host: #e8761a; /* për grafika dhe shirita */
   --host-text: #a74a06; /* për tekst mbi --host-tint */
   --host-tint: #fbe5d0;
+  /* Bitët e huazuar nga hosti për subnete (vjollcë) */
 
   /* Gjendjet */
   --ok: #1b7a4b;

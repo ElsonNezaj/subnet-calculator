@@ -213,10 +213,19 @@ export const getUsableIpRangeFromBinary = (
   };
 };
 
+type SubnettingDetails = {
+  borrowed: number;
+  borrowedError: boolean;
+  newPrefix: number;
+  subnetSize: number;
+  totalHosts: number;
+  useableHosts: number;
+};
+
 export const findBorrowedBitsAndSubnetNumber = (
   requestedSubnetNumber: number,
   cidr: number,
-) => {
+): SubnettingDetails => {
   let borrowedBits = 0;
   let borrowedError = false;
   let newPrefix = cidr;

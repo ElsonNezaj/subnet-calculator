@@ -26,3 +26,23 @@
 .input {
   width: 20%;
 }
+
+.numberInput {
+  width: 10%;
+}
+
+.inputErrors {
+  height: 300px;
+  width: 100%;
+  background-color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-table);
+}
+
+.errorLabel {
+  font-size: var(--text-lead);
+  color: var(--ink);
+  font-weight: 500;
+}

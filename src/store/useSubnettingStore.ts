@@ -1,5 +1,9 @@
 import { create } from "zustand";
-import { calculateSubnetMaskFromCidr } from "../utils";
+import {
+  calculateSubnetMaskFromCidr,
+  findBorrowedBitsAndSubnetNumber,
+  formAddressFromOctates,
+} from "../utils";
 
 type SubnettingStore = {
   networkId: string;
@@ -30,7 +34,9 @@ const useSubnettingStore = create<SubnettingStore>()((set) => ({
       }));
       return;
     }
-    const subnetMask = calculateSubnetMaskFromCidr(value);
+    const subnetMaskBinary = calculateSubnetMaskFromCidr(value);
+    const subnetMask =
+      subnetMaskBinary && formAddressFromOctates(subnetMaskBinary?.split("."));
     if (subnetMask) {
       set(() => ({
         cidr: value,
@@ -50,7 +56,21 @@ const useSubnettingStore = create<SubnettingStore>()((set) => ({
         requestedSubnetSize: null,
         totalSubnetSize: null,
       }));
+      return;
     }
+    set((s) => {
+      if (s.cidr) {
+        const { subnetSize } = findBorrowedBitsAndSubnetNumber(value, s.cidr);
+        return {
+          requestedSubnetSize: value,
+          totalSubnetSize: subnetSize,
+        };
+      } else {
+        return {
+          requestedSubnetSize: value,
+        };
+      }
+    });
   },
 }));
 
