@@ -86,7 +86,12 @@ export default function NetworkBroadcast() {
           className={styles.input}
         />
       </div>
-      <BinaryView cidr={cidr} ipAddress={ipAddress} subnetMask={subnetmask} />
+      <BinaryView
+        cidr={cidr}
+        ipAddress={ipAddress}
+        subnetMask={subnetmask}
+        borrowedBitsSize={null}
+      />
       {isIpAddressValid(ipAddress) && isSubnetmaskValid(subnetmask) && cidr && (
         <div className={styles.resultsContainer}>
           <div className={styles.result}>

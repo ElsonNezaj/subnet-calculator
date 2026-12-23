@@ -71,6 +71,7 @@ export default function HostetUsable() {
         cidr={cidr}
         ipAddress={realNetworkId}
         subnetMask={subnetMask}
+        borrowedBitsSize={null}
       />
       {isHostAddress && (
         <p className={styles.subText}>
