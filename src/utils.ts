@@ -223,12 +223,12 @@ type SubnettingDetails = {
 };
 
 export const findBorrowedBitsAndSubnetNumber = (
-  requestedSubnetNumber: number,
-  cidr: number,
+  requestedSubnetNumber: number | null,
+  cidr: number | null,
 ): SubnettingDetails => {
   let borrowedBits = 0;
   let borrowedError = false;
-  let newPrefix = cidr;
+  let newPrefix = cidr ?? 0;
   let totalHosts = 0;
   let useableHosts = 0;
   if (cidr !== null && requestedSubnetNumber !== null) {

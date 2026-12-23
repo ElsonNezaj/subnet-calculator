@@ -2,8 +2,10 @@ import BinaryView from "../../shared/BinaryView";
 import CustomInput from "../../shared/CustomInput";
 import useSubnettingStore from "../../store/useSubnettingStore";
 import {
+  calculateSubnetMaskFromCidr,
   findBorrowedBitsAndSubnetNumber,
   findNetworkIdBroadCastId,
+  formAddressFromOctates,
   isIpAddressValid,
   isSubnetmaskValid,
 } from "../../utils";
@@ -21,10 +23,42 @@ export default function Subnetting() {
     (s) => s.handleRequestedSubnetSize,
   );
 
-  const borrowed =
-    requestedSubnetSize &&
-    cidr &&
-    findBorrowedBitsAndSubnetNumber(requestedSubnetSize, cidr).borrowed;
+  const {
+    borrowed,
+    borrowedError,
+    newPrefix,
+    subnetSize,
+    totalHosts,
+    useableHosts,
+  } = findBorrowedBitsAndSubnetNumber(requestedSubnetSize, cidr);
+
+  const resultsData = [
+    {
+      header: "Bite te huazuar",
+      value: borrowed,
+      footer: (
+        <>
+          2<sup>{borrowed}</sup> = {2 ** borrowed} subnete, mjaftojne per{" "}
+          {requestedSubnetSize}
+        </>
+      ),
+    },
+    {
+      header: "Prefiksi i ri",
+      value: `/${newPrefix}`,
+      footer: `Maska ${formAddressFromOctates(calculateSubnetMaskFromCidr(newPrefix)?.split(".") ?? [])}`,
+    },
+    {
+      header: "Subnete gjithsej",
+      value: subnetSize,
+      footer: `${requestedSubnetSize} te kerkuara dhe ${subnetSize - (requestedSubnetSize ?? 0)} rezerve`,
+    },
+    {
+      header: "Hoste ne cdo subnet",
+      value: useableHosts,
+      footer: `${totalHosts} adresa , pa dy te rezervuara`,
+    },
+  ];
 
   const handleNetworkIdChange = (value: string) => {
     handleNetwrokId(value);
@@ -98,7 +132,7 @@ export default function Subnetting() {
         </p>
       )}
       <>
-        {isInputValid && requestedSubnetSize ? (
+        {isInputValid && requestedSubnetSize && !borrowedError ? (
           <>
             <BinaryView
               cidr={cidr}
@@ -106,6 +140,33 @@ export default function Subnetting() {
               subnetMask={subnetMask}
               borrowedBitsSize={borrowed}
             />
+            {requestedSubnetSize > 2 ** (30 - cidr) ? (
+              <p className={styles.prefixIssue}>
+                Vlerat e input jane te pavlefshme per te kryer subnetimin. Per{" "}
+                {requestedSubnetSize} subnete duhet nje rrjet me i madh
+              </p>
+            ) : (
+              <>
+                <div className={styles.resultsContainer}>
+                  {resultsData.map((result, index) => (
+                    <div key={index} className={styles.result}>
+                      <p className={styles.resultTitle}>{result.header}</p>
+                      <p className={styles.resultValue}>{result.value}</p>
+                      <p className={styles.footer}>{result.footer}</p>
+                    </div>
+                  ))}
+                </div>
+                {newPrefix > 30 ? (
+                  <p className={styles.prefixIssue}>
+                    {newPrefix > 32
+                      ? `${requestedSubnetSize} subnete jane me shume se sa lejon ${realNetworkId}/${cidr}.`
+                      : `${requestedSubnetSize} subnete kerkojne prefiks /${newPrefix}. Prefiksat /31 dhe /32 nuk kane hoste te perdorshem ne subnetim real. Nga ${realNetworkId}/${cidr} mund te krijosh maksimumi ${2 ** (30 - cidr)} subnete (/30, me 2 hoste secili)`}
+                  </p>
+                ) : (
+                  <></>
+                )}
+              </>
+            )}
           </>
         ) : (
           <div className={styles.inputErrors}>
@@ -113,6 +174,11 @@ export default function Subnetting() {
               Ndarja ne subnete per input e dhene nuk mund te behet. Sigurohuni
               qe input jane te sakte!
             </p>
+            {borrowedError && (
+              <p className={styles.subError}>
+                Nuk ka mjaftueshem host bits per te kryer subnetimin
+              </p>
+            )}
           </div>
         )}
       </>
