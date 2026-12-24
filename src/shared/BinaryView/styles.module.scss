@@ -1,5 +1,9 @@
 .container {
-  min-height: 140px;
+  --bit-height: 50px;
+  --bit-gap: 6px;
+  --octet-gap: 12px;
+  --label-space: 34px;
+
   width: calc(100% - 24px);
   background-color: var(--surface);
   display: flex;
@@ -11,6 +15,7 @@
 .header {
   display: flex;
   justify-content: space-between;
+  margin-bottom: 16px;
 }
 
 .ipLabel {
@@ -58,7 +63,6 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: calc(140px - 20px);
 }
 
 .infoText {
@@ -69,7 +73,7 @@
 
 .ipBlock {
   width: 100%;
-  height: 50px;
+  height: var(--bit-height);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -78,7 +82,7 @@
   font-weight: bold;
   font-size: var(--text-bit);
   border-radius: var(--radius-cell);
-  margin-right: 6px;
+  margin-right: var(--bit-gap);
 }
 
 .hostBlock {
@@ -94,19 +98,22 @@
 .emptyBlock {
   // Fixed gap between octets: never let flex shrink it next to the
   // width: 100% bit blocks.
-  flex: 0 0 12px;
+  flex: 0 0 var(--octet-gap);
 }
 
 .divider {
-  height: 50px;
+  height: var(--bit-height);
   width: 50px;
   background-color: black;
-  margin-right: 6px;
+  margin-right: var(--bit-gap);
 }
 
 .bitsWrapper {
   position: relative;
   width: 100%;
+  // The bars and labels are absolutely positioned: keep room for them so
+  // the container grows to fit them.
+  padding-bottom: var(--label-space);
 }
 
 .rangeBar {
@@ -152,4 +159,32 @@
   width: 21px;
   background-color: var(--net);
   border-radius: var(--radius-cell);
+}
+
+.compact {
+  --bit-height: 32px;
+  --bit-gap: 4px;
+  --octet-gap: 8px;
+  --label-space: 30px;
+
+  padding: 8px 0px;
+  width: 100%;
+
+  .header {
+    margin-bottom: 8px;
+  }
+
+  .ipBlock {
+    font-size: var(--text-small);
+  }
+
+  .rangeLabel {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .infoContainer {
+    min-height: 0;
+    padding: 12px 0;
+  }
 }

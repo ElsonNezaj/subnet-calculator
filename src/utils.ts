@@ -10,6 +10,14 @@ export const SUBNETMASK_BY_CLASS: Record<string, string> = {
   c: "255.255.255.0",
 };
 
+const PRIVATE_IP_RANGES: { start: string; end: string; type: string }[] = [
+  { start: "10.0.0.0", end: "10.255.255.255", type: "Private" },
+  { start: "172.16.0.0", end: "172.31.255.255", type: "Private" },
+  { start: "192.168.0.0", end: "192.168.255.255", type: "Private" },
+  { start: "127.0.0.0", end: "127.255.255.255", type: "Loopback" },
+  { start: "169.254.0.0", end: "169.254.255.255", type: "Link-Local" },
+];
+
 // UTILS FUNCTIONS
 
 export const convertDecimalToBinary = (number: number): string => {
@@ -256,4 +264,44 @@ export const findBorrowedBitsAndSubnetNumber = (
     totalHosts: totalHosts,
     useableHosts: useableHosts,
   };
+};
+
+export const findIpType = (ipAddress: string) => {
+  const parsedIpAddress = parseInt(
+    ipAddress
+      .split(".")
+      .map((part) => convertDecimalToBinary(Number(part)))
+      .join(""),
+    2,
+  );
+
+  let type: { start: string; end: string; type: string } = {
+    start: "",
+    end: "",
+    type: "Publike",
+  };
+
+  for (const range of PRIVATE_IP_RANGES) {
+    const parsedBeginId = parseInt(
+      range.start
+        .split(".")
+        .map((part) => convertDecimalToBinary(Number(part)))
+        .join(""),
+      2,
+    );
+
+    const parsedEndId = parseInt(
+      range.end
+        .split(".")
+        .map((part) => convertDecimalToBinary(Number(part)))
+        .join(""),
+      2,
+    );
+    if (parsedIpAddress >= parsedBeginId && parsedIpAddress <= parsedEndId) {
+      type = range;
+      break;
+    }
+  }
+
+  return type;
 };

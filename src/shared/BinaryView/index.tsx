@@ -19,6 +19,9 @@ type IProps = {
   subnetMask: string;
   cidr: number | null;
   borrowedBitsSize: number | null;
+  displayLegends?: boolean;
+  // Smaller bits and spacing, for stacking many BinaryViews.
+  compact?: boolean;
 };
 
 export default function BinaryView({
@@ -26,6 +29,8 @@ export default function BinaryView({
   ipAddress,
   subnetMask,
   borrowedBitsSize,
+  displayLegends = true,
+  compact = false,
 }: IProps) {
   const binaryIpAddres = useMemo(() => {
     const ipParts = ipAddress.split(".");
@@ -92,30 +97,37 @@ export default function BinaryView({
   }, [cidr, showBits, ipAddress, borrowed, hostStart]);
 
   return (
-    <div className={styles.container}>
+    <div
+      className={
+        compact ? `${styles.container} ${styles.compact}` : styles.container
+      }
+    >
       {isIpAddressValid(ipAddress) && isSubnetmaskValid(subnetMask) && cidr ? (
         <>
-          <div className={styles.header}>
-            <p className={styles.ipLabel}>
-              {ipAddress}/{cidr} ne binar
-            </p>
-            <div className={styles.legendContainer}>
-              <div className={styles.legend}>
-                <div className={styles.net} />
-                <p className={styles.legendLabel}>bit rrjeti</p>
-              </div>
-              {borrowed > 0 && (
+          {displayLegends && (
+            <div className={styles.header}>
+              <p className={styles.ipLabel}>
+                {ipAddress}/{cidr} ne binar
+              </p>
+
+              <div className={styles.legendContainer}>
                 <div className={styles.legend}>
-                  <div className={styles.borrowed} />
-                  <p className={styles.legendLabel}>bit i huazuar</p>
+                  <div className={styles.net} />
+                  <p className={styles.legendLabel}>bit rrjeti</p>
                 </div>
-              )}
-              <div className={styles.legend}>
-                <div className={styles.host} />
-                <p className={styles.legendLabel}>bit hosti</p>
+                {borrowed > 0 && (
+                  <div className={styles.legend}>
+                    <div className={styles.borrowed} />
+                    <p className={styles.legendLabel}>bit i huazuar</p>
+                  </div>
+                )}
+                <div className={styles.legend}>
+                  <div className={styles.host} />
+                  <p className={styles.legendLabel}>bit hosti</p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div ref={bitsWrapperRef} className={styles.bitsWrapper}>
             <div className={styles.ipContainer}>
               {binaryIpAddres.map((bit, index) => {
