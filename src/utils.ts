@@ -230,6 +230,14 @@ type SubnettingDetails = {
   useableHosts: number;
 };
 
+// A subnet count has to be a whole number, at least 1.
+export const isSubnetCountValid = (value: number | null): value is number =>
+  value !== null && Number.isInteger(value) && value >= 1;
+
+// A prefix has to be a whole number from 1 to 32.
+export const isCidrValid = (value: number): boolean =>
+  Number.isInteger(value) && value >= 1 && value <= 32;
+
 export const findBorrowedBitsAndSubnetNumber = (
   requestedSubnetNumber: number | null,
   cidr: number | null,
@@ -239,13 +247,12 @@ export const findBorrowedBitsAndSubnetNumber = (
   let newPrefix = cidr ?? 0;
   let totalHosts = 0;
   let useableHosts = 0;
-  if (cidr !== null && requestedSubnetNumber !== null) {
+  if (cidr !== null && isSubnetCountValid(requestedSubnetNumber)) {
     const hostBits = 32 - cidr;
-    for (let i = 0; i < 8; i++) {
-      if (2 ** i >= requestedSubnetNumber) {
-        borrowedBits = i;
-        break;
-      }
+    // Smallest number of bits with 2^bits >= requested. Not capped at the
+    // host bits, so a too-large request is reported through borrowedError.
+    while (2 ** borrowedBits < requestedSubnetNumber) {
+      borrowedBits++;
     }
 
     if (borrowedBits > hostBits) {
@@ -304,4 +311,62 @@ export const findIpType = (ipAddress: string) => {
   }
 
   return type;
+};
+
+export type SubnettingData = {
+  startIp: string;
+  firstRangeIp: string;
+  lastRangeIp: string;
+  broadcastIp: string;
+  nextStartIp: string;
+};
+
+export const findSubnettingData = (
+  startIp: string,
+  hostBits: number,
+): SubnettingData => {
+  const startIpValue = parseInt(
+    startIp
+      .split(".")
+      .map((part) => convertDecimalToBinary(Number(part)))
+      .join(""),
+    2,
+  );
+
+  const broadcastValue = startIpValue + (2 ** hostBits - 1);
+  const broadcastIp = formAddressFromOctates(
+    broadcastValue
+      .toString(2)
+      .padStart(32, "0")
+      .match(/.{1,8}/g) ?? [],
+  );
+
+  const firstRangeIp = formAddressFromOctates(
+    (startIpValue + 1)
+      .toString(2)
+      .padStart(32, "0")
+      .match(/.{1,8}/g) ?? [],
+  );
+
+  const lastRangeIp = formAddressFromOctates(
+    (broadcastValue - 1)
+      .toString(2)
+      .padStart(32, "0")
+      .match(/.{1,8}/g) ?? [],
+  );
+
+  const nextStartIp = formAddressFromOctates(
+    (broadcastValue + 1)
+      .toString(2)
+      .padStart(32, "0")
+      .match(/.{1,8}/g) ?? [],
+  );
+
+  return {
+    startIp: startIp,
+    firstRangeIp: firstRangeIp,
+    lastRangeIp: lastRangeIp,
+    broadcastIp: broadcastIp,
+    nextStartIp: nextStartIp,
+  };
 };

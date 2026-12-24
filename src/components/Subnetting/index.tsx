@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import BinaryView from "../../shared/BinaryView";
 import CustomInput from "../../shared/CustomInput";
 import useSubnettingStore from "../../store/useSubnettingStore";
@@ -5,9 +6,13 @@ import {
   calculateSubnetMaskFromCidr,
   findBorrowedBitsAndSubnetNumber,
   findNetworkIdBroadCastId,
+  findSubnettingData,
   formAddressFromOctates,
+  isCidrValid,
   isIpAddressValid,
+  isSubnetCountValid,
   isSubnetmaskValid,
+  type SubnettingData,
 } from "../../utils";
 import styles from "./styles.module.scss";
 
@@ -22,6 +27,8 @@ export default function Subnetting() {
   const handleRequestedSubnetSize = useSubnettingStore(
     (s) => s.handleRequestedSubnetSize,
   );
+
+  const [cidrInput, setCidrInput] = useState(cidr === null ? "" : String(cidr));
 
   const {
     borrowed,
@@ -65,11 +72,9 @@ export default function Subnetting() {
   };
 
   const handleCidrChange = (value: string) => {
-    if (value === "") {
-      handleCidr(null);
-    } else {
-      handleCidr(Number(value));
-    }
+    setCidrInput(value);
+    const parsed = Number(value);
+    handleCidr(value !== "" && isCidrValid(parsed) ? parsed : null);
   };
 
   const handleSubnetSizeChange = (value: string) => {
@@ -91,6 +96,36 @@ export default function Subnetting() {
   const isHostAddress = isInputValid && realNetworkId !== networkId;
   // BACKSTAGE NETWORK ID CONVERSION //
 
+  const cidrError = cidrInput !== "" && !isCidrValid(Number(cidrInput));
+  const subnetCountError =
+    requestedSubnetSize !== null && !isSubnetCountValid(requestedSubnetSize);
+
+  const canSubnet =
+    isInputValid && isSubnetCountValid(requestedSubnetSize) && !borrowedError;
+  const fitsInNetwork =
+    canSubnet && (requestedSubnetSize ?? 0) <= 2 ** (30 - (cidr ?? 0));
+
+  const subnets = useMemo(() => {
+    const rows: SubnettingData[] = [];
+    if (!fitsInNetwork) return rows;
+    let startIp = realNetworkId;
+    for (let i = 0; i < subnetSize; i++) {
+      const rowData = findSubnettingData(startIp, 32 - newPrefix);
+      rows.push(rowData);
+      startIp = rowData.nextStartIp;
+    }
+    return rows;
+  }, [fitsInNetwork, realNetworkId, subnetSize, newPrefix]);
+
+  useEffect(() => {
+    subnets.forEach((row) => console.log(row));
+    if (subnets.length < subnetSize && subnets.length > 0) {
+      console.log(
+        `Shfaqen ${subnets.length} subnetet e para nga ${subnetSize} gjithsej`,
+      );
+    }
+  }, [subnets, subnetSize]);
+
   return (
     <div className={styles.container}>
       <p className={styles.title}>Ndarja ne subnete</p>
@@ -111,7 +146,7 @@ export default function Subnetting() {
           label="Prefix (CIDR)"
           containerClassname={styles.numberInput}
           placeholder="/CIDR"
-          value={cidr ?? ""}
+          value={cidrInput}
           onChange={(e) => handleCidrChange(e.target.value)}
           type="number"
           max={32}
@@ -123,6 +158,8 @@ export default function Subnetting() {
           value={requestedSubnetSize ?? ""}
           onChange={(e) => handleSubnetSizeChange(e.target.value)}
           type="number"
+          min={1}
+          step={1}
         />
       </div>
       {isHostAddress && (
@@ -132,7 +169,7 @@ export default function Subnetting() {
         </p>
       )}
       <>
-        {isInputValid && requestedSubnetSize && !borrowedError ? (
+        {canSubnet ? (
           <>
             <BinaryView
               cidr={cidr}
@@ -140,7 +177,7 @@ export default function Subnetting() {
               subnetMask={subnetMask}
               borrowedBitsSize={borrowed}
             />
-            {requestedSubnetSize > 2 ** (30 - cidr) ? (
+            {!fitsInNetwork ? (
               <p className={styles.prefixIssue}>
                 Vlerat e input jane te pavlefshme per te kryer subnetimin. Per{" "}
                 {requestedSubnetSize} subnete duhet nje rrjet me i madh
@@ -174,6 +211,16 @@ export default function Subnetting() {
               Ndarja ne subnete per input e dhene nuk mund te behet. Sigurohuni
               qe input jane te sakte!
             </p>
+            {cidrError && (
+              <p className={styles.subError}>
+                Prefiksi duhet te jete numer i plote nga 1 deri ne 32
+              </p>
+            )}
+            {subnetCountError && (
+              <p className={styles.subError}>
+                Numri i subneteve duhet te jete numer i plote, te pakten 1
+              </p>
+            )}
             {borrowedError && (
               <p className={styles.subError}>
                 Nuk ka mjaftueshem host bits per te kryer subnetimin
