@@ -59,7 +59,7 @@ export default function DataTable({
               <td
                 className={`${styles.tableCell} ${styles.ip} ${styles.alignRight}`}
               >
-                {hosts}
+                {2 ** hosts - 2}
               </td>
             </tr>
           );
