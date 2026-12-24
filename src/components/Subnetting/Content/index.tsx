@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import BinaryView from "../../shared/BinaryView";
-import CustomInput from "../../shared/CustomInput";
-import useSubnettingStore from "../../store/useSubnettingStore";
+import { useMemo, useState } from "react";
+import BinaryView from "../../../shared/BinaryView";
+import CustomInput from "../../../shared/CustomInput";
+import useSubnettingStore from "../../../store/useSubnettingStore";
 import {
   calculateSubnetMaskFromCidr,
   findBorrowedBitsAndSubnetNumber,
@@ -13,8 +13,9 @@ import {
   isSubnetCountValid,
   isSubnetmaskValid,
   type SubnettingData,
-} from "../../utils";
+} from "../../../utils";
 import styles from "./styles.module.scss";
+import DataTable from "../DataTable";
 
 export default function Subnetting() {
   const networkId = useSubnettingStore((s) => s.networkId);
@@ -117,15 +118,6 @@ export default function Subnetting() {
     return rows;
   }, [fitsInNetwork, realNetworkId, subnetSize, newPrefix]);
 
-  useEffect(() => {
-    subnets.forEach((row) => console.log(row));
-    if (subnets.length < subnetSize && subnets.length > 0) {
-      console.log(
-        `Shfaqen ${subnets.length} subnetet e para nga ${subnetSize} gjithsej`,
-      );
-    }
-  }, [subnets, subnetSize]);
-
   return (
     <div className={styles.container}>
       <p className={styles.title}>Ndarja ne subnete</p>
@@ -193,6 +185,7 @@ export default function Subnetting() {
                     </div>
                   ))}
                 </div>
+
                 {newPrefix > 30 ? (
                   <p className={styles.prefixIssue}>
                     {newPrefix > 32
@@ -200,7 +193,11 @@ export default function Subnetting() {
                       : `${requestedSubnetSize} subnete kerkojne prefiks /${newPrefix}. Prefiksat /31 dhe /32 nuk kane hoste te perdorshem ne subnetim real. Nga ${realNetworkId}/${cidr} mund te krijosh maksimumi ${2 ** (30 - cidr)} subnete (/30, me 2 hoste secili)`}
                   </p>
                 ) : (
-                  <></>
+                  <DataTable
+                    hosts={32 - newPrefix}
+                    subnets={subnets}
+                    requestedSubnetSize={requestedSubnetSize}
+                  />
                 )}
               </>
             )}
