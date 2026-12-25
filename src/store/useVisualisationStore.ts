@@ -1,4 +1,9 @@
 import { create } from "zustand";
+import {
+  calculateSubnetMaskFromCidr,
+  formAddressFromOctates,
+  isCidrValid,
+} from "../utils";
 
 export type Subnet = {
   id: number;
@@ -18,6 +23,7 @@ export type EditData = {
 type VisualisationStore = {
   networkId: string;
   cidr: number | null;
+  subnetMask: string;
   subnets: Subnet[];
 
   handleNetworkId: (value: string) => void;
@@ -35,12 +41,22 @@ const useVisualisationStore = create<VisualisationStore>((set) => ({
   cidr: null,
   networkId: "",
   subnets: [],
+  subnetMask: "",
 
   handleNetworkId: (value: string) =>
     set(() => ({
       networkId: value,
     })),
   handleCidr: (value: null | number) => {
+    if (value && isCidrValid(value)) {
+      const subnetMask = formAddressFromOctates(
+        calculateSubnetMaskFromCidr(value)?.split(".") ?? [],
+      );
+      set(() => ({
+        subnetMask: subnetMask,
+        cidr: value,
+      }));
+    }
     set(() => ({
       cidr: value,
     }));

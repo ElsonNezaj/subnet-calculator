@@ -1,17 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import CustomInput from "../../shared/CustomInput";
 import useVisualisationStore, {
   type EditData,
   type Subnet,
 } from "../../store/useVisualisationStore";
 import styles from "./styles.module.scss";
-import { isCidrValid } from "../../utils";
+import {
+  convertDecimalToBinary,
+  findBroadCastIdFromNetworkId,
+  findNetworkIdBroadCastId,
+  findSubnettingData,
+  isCidrValid,
+  isIpAddressValid,
+} from "../../utils";
 import TotalVisualizer from "../../shared/TotalVisualizer";
 
 export default function Visualisation() {
   const networkId = useVisualisationStore((s) => s.networkId);
   const cidr = useVisualisationStore((s) => s.cidr);
   const subnets = useVisualisationStore((s) => s.subnets);
+  const subnetmask = useVisualisationStore((s) => s.subnetMask);
 
   const handleNetworkId = useVisualisationStore((s) => s.handleNetworkId);
   const handleCidr = useVisualisationStore((s) => s.handleCidr);
@@ -21,7 +29,20 @@ export default function Visualisation() {
 
   const [localCidr, setLocalCidr] = useState<string>("");
 
+  const realNetworkId =
+    isIpAddressValid(networkId) && !!cidr
+      ? findNetworkIdBroadCastId(networkId, cidr, "network")
+      : networkId;
+
   const handleNetworkIdChange = (value: string) => [handleNetworkId(value)];
+  const broadcastId = findBroadCastIdFromNetworkId(networkId, subnetmask);
+  const broadCastValue = parseInt(
+    broadcastId
+      .split(".")
+      .map((item) => convertDecimalToBinary(Number(item)))
+      .join(""),
+    2,
+  );
 
   const handleSubnetActions = (type: string, data?: number | EditData) => {
     switch (type) {
@@ -48,6 +69,43 @@ export default function Visualisation() {
       handleCidr(Number(localCidr));
     }
   }, [localCidr, handleCidr]);
+
+  const tableData = useMemo(() => {
+    let startIP = realNetworkId;
+    const composedSubetData = [];
+    for (const item of subnets) {
+      let h = 2;
+      while (2 ** h - 2 < Number(item.neededHosts)) {
+        if (h > 32 - Number(cidr)) {
+          // THROW ERROR //
+          break;
+        }
+        h = h + 1;
+      }
+      const newSubnetPrefix = 32 - h;
+      const freeHosts = 2 ** h - Number(item.neededHosts) - 2;
+      const rowData = findSubnettingData(startIP, h);
+      const rowBroadcastValue = parseInt(
+        rowData.broadcastIp
+          .split(".")
+          .map((part) => convertDecimalToBinary(Number(part)))
+          .join(""),
+        2,
+      );
+      if (rowBroadcastValue > broadCastValue) {
+        // THROW ERROR //
+        composedSubetData.push(undefined);
+        continue;
+      }
+      startIP = rowData.nextStartIp;
+      composedSubetData.push({
+        ...rowData,
+        rowPrefix: newSubnetPrefix,
+        freeHosts: freeHosts,
+      });
+    }
+    return composedSubetData;
+  }, [subnets, cidr, realNetworkId, broadCastValue]);
 
   return (
     <div className={styles.container}>
@@ -162,7 +220,7 @@ export default function Visualisation() {
         {cidr && (
           <TotalVisualizer
             cidr={cidr}
-            networkId={networkId}
+            networkId={realNetworkId}
             subnets={subnets}
           />
         )}
