@@ -230,11 +230,9 @@ type SubnettingDetails = {
   useableHosts: number;
 };
 
-// A subnet count has to be a whole number, at least 1.
 export const isSubnetCountValid = (value: number | null): value is number =>
   value !== null && Number.isInteger(value) && value >= 1;
 
-// A prefix has to be a whole number from 1 to 32.
 export const isCidrValid = (value: number): boolean =>
   Number.isInteger(value) && value >= 1 && value <= 32;
 
@@ -249,8 +247,6 @@ export const findBorrowedBitsAndSubnetNumber = (
   let useableHosts = 0;
   if (cidr !== null && isSubnetCountValid(requestedSubnetNumber)) {
     const hostBits = 32 - cidr;
-    // Smallest number of bits with 2^bits >= requested. Not capped at the
-    // host bits, so a too-large request is reported through borrowedError.
     while (2 ** borrowedBits < requestedSubnetNumber) {
       borrowedBits++;
     }
