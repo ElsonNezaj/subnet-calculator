@@ -11,7 +11,8 @@ const SHELL_CONTENT: Record<string, LazyExoticComponent<ComponentType>> = {
   network: lazy(() => import("../NetworkBroadcast")),
   hostet: lazy(() => import("../HostetUsable")),
   subnete: lazy(() => import("../Subnetting/Content")),
-  binar: lazy(() => import("../HapatBinar")),
+  binar: lazy(() => import("../BinarySteps")),
+  vizualizim: lazy(() => import("../Visualisation")),
 };
 
 export default function TabContentShell() {
