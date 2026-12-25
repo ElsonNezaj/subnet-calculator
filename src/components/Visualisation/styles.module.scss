@@ -1,0 +1,168 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.title {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 500;
+}
+
+.subTitle {
+  color: var(--muted);
+  font-size: var(--text-lead);
+}
+
+.subnettingContainer {
+  display: flex;
+  gap: 24px;
+}
+
+.inputsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 40%;
+  background-color: var(--surface);
+  padding: 12px;
+  border-radius: var(--radius-table);
+  overflow-y: auto;
+}
+
+.mainInputs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.mainInputNumber {
+  width: 20%;
+}
+
+.helperContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.helperLead {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.helperText {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.subnetsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.addSubnetContainer {
+  width: calc(100% - 32px);
+  border-radius: var(--radius-field);
+  border: 3px var(--line-strong) dotted;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.addSubetLabel {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.headers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.emptyspace {
+  width: 15px;
+}
+
+.mainHeader {
+  color: var(--muted);
+  font-size: 14px;
+  width: 50%;
+}
+
+.subHeader {
+  color: var(--muted);
+  font-size: 14px;
+  width: 30%;
+  text-align: end;
+}
+
+.subnetRow {
+  width: 100%;
+  height: 40px;
+  display: flex;
+  gap: 12px;
+}
+
+.input {
+  width: 50%;
+}
+
+.hostInput {
+  width: 30%;
+  text-align: right;
+}
+
+.colorIndicator {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 15px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: none;
+    border-radius: var(--radius-table);
+  }
+
+  &::-moz-color-swatch {
+    border: none;
+    border-radius: var(--radius-table);
+  }
+}
+
+.deleteContainer {
+  width: calc(100% - 15px - 90%);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  outline: dotted 1px transparent;
+  transition: all 0.2s;
+  &:hover {
+    outline: 2px dotted var(--line-strong);
+    border-radius: var(--radius-field);
+  }
+}
+
+.deleteText {
+  color: var(--ink);
+  font-size: var(--text-lead);
+}

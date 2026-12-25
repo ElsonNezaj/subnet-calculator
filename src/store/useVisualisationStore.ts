@@ -1,7 +1,6 @@
 import { create } from "zustand";
-// import { isCidrValid } from "../utils";
 
-type Subnet = {
+export type Subnet = {
   id: number;
   name: string;
   neededHosts: number | null;
@@ -9,6 +8,12 @@ type Subnet = {
 };
 
 type EditableKey = Exclude<keyof Subnet, "id">;
+
+export type EditData = {
+  id: number;
+  key: EditableKey;
+  value: Subnet[EditableKey];
+};
 
 type VisualisationStore = {
   networkId: string;
@@ -22,7 +27,7 @@ type VisualisationStore = {
   handleSubnetEdit: <K extends EditableKey>(
     id: number,
     key: K,
-    value: Subnet[K]
+    value: Subnet[K],
   ) => void;
 };
 
@@ -63,7 +68,7 @@ const useVisualisationStore = create<VisualisationStore>((set) => ({
   handleSubnetEdit: (id, key, value) =>
     set((s) => ({
       subnets: s.subnets.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item
+        item.id === id ? { ...item, [key]: value } : item,
       ),
     })),
 }));
