@@ -1,0 +1,81 @@
+$mono:
+  ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+
+.tableContainer {
+  width: 100%;
+  border: solid 1px var(--line);
+  border-radius: var(--radius-table);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background-color: var(--surface);
+  font-size: var(--text-small);
+}
+
+.th {
+  padding: 14px 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-2);
+  background-color: var(--reserved-bg);
+  border-bottom: solid 1px var(--line);
+}
+
+.tableCell {
+  padding: 14px 12px;
+  color: var(--ink);
+  border-bottom: solid 1px var(--line-soft);
+  white-space: nowrap;
+}
+
+.tableRow:last-child .tableCell {
+  border-bottom: none;
+}
+
+.alignRight {
+  text-align: right;
+}
+
+.index {
+  font-weight: 600;
+}
+
+.ip {
+  font-family: $mono;
+  font-size: 14px;
+}
+
+.ipPrefix {
+  color: var(--muted-2);
+}
+
+.ipOctet {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.extraRow {
+  background-color: var(--reserved-bg);
+
+  .tableCell,
+  .ipPrefix {
+    color: var(--muted-2);
+  }
+
+  .index {
+    font-weight: 400;
+  }
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--reserved-pill);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 400;
+  vertical-align: middle;
+}

@@ -1,22 +1,13 @@
 import styles from "./styles.module.scss";
-import { type Subnet } from "../../store/useVisualisationStore";
+import {
+  type Subnet,
+  type VisualizationTableData,
+} from "../../store/useVisualisationStore";
 import { useMemo } from "react";
 
 type IProps = {
   subnets: Subnet[];
-  allocatedSubnets: {
-    id: number;
-    startIp: string;
-    firstRangeIp: string;
-    lastRangeIp: string;
-    broadcastIp: string;
-    nextStartIp: string;
-    rowPrefix: number;
-    freeHosts: number;
-    neededHosts: number | null;
-    color: string;
-    name: string;
-  }[];
+  allocatedSubnets: VisualizationTableData[];
   networkId: string;
   cidr: number;
 };

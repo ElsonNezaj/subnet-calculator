@@ -20,6 +20,20 @@ export type EditData = {
   value: Subnet[EditableKey];
 };
 
+export type VisualizationTableData = {
+  id: number;
+  startIp: string;
+  firstRangeIp: string;
+  lastRangeIp: string;
+  broadcastIp: string;
+  nextStartIp: string;
+  rowPrefix: number;
+  freeHosts: number;
+  neededHosts: number | null;
+  color: string;
+  name: string;
+};
+
 type VisualisationStore = {
   networkId: string;
   cidr: number | null;

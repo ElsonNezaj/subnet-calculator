@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import CustomInput from "../../shared/CustomInput";
+import CustomInput from "../../../shared/CustomInput";
 import useVisualisationStore, {
   type EditData,
   type Subnet,
-} from "../../store/useVisualisationStore";
+} from "../../../store/useVisualisationStore";
 import styles from "./styles.module.scss";
 import {
   convertDecimalToBinary,
@@ -12,8 +12,8 @@ import {
   findSubnettingData,
   isCidrValid,
   isIpAddressValid,
-} from "../../utils";
-import TotalVisualizer from "../../shared/TotalVisualizer";
+} from "../../../utils";
+import TotalVisualizer from "../../../shared/TotalVisualizer";
 
 export default function Visualisation() {
   const networkId = useVisualisationStore((s) => s.networkId);
