@@ -34,6 +34,8 @@ export default function Visualisation() {
       ? findNetworkIdBroadCastId(networkId, cidr, "network")
       : networkId;
 
+  const isValidNetworkId = realNetworkId === networkId;
+
   const handleNetworkIdChange = (value: string) => [handleNetworkId(value)];
   const broadcastId = findBroadCastIdFromNetworkId(networkId, subnetmask);
   const broadCastValue = parseInt(
@@ -94,7 +96,6 @@ export default function Visualisation() {
       );
       if (rowBroadcastValue > broadCastValue) {
         // THROW ERROR //
-        composedSubetData.push(undefined);
         continue;
       }
       startIP = rowData.nextStartIp;
@@ -102,6 +103,10 @@ export default function Visualisation() {
         ...rowData,
         rowPrefix: newSubnetPrefix,
         freeHosts: freeHosts,
+        neededHosts: item.neededHosts,
+        id: item.id,
+        color: item.color,
+        name: item.name,
       });
     }
     return composedSubetData;
@@ -136,7 +141,12 @@ export default function Visualisation() {
               containerClassname={styles.mainInputNumber}
             />
           </div>
-
+          {!isValidNetworkId && (
+            <p className={styles.networkIdHelper}>
+              Adresa e shenuar eshte adrese hosti, ka Network ID {realNetworkId}
+              /{cidr}
+            </p>
+          )}
           <div className={styles.helperContainer}>
             <p className={styles.helperLead}>Subnetet qe duhen</p>
             <p className={styles.helperText}>
@@ -222,6 +232,7 @@ export default function Visualisation() {
             cidr={cidr}
             networkId={realNetworkId}
             subnets={subnets}
+            allocatedSubnets={tableData}
           />
         )}
       </div>

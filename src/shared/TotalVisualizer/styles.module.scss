@@ -1,7 +1,7 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   width: 60%;
 }
 
@@ -69,4 +69,50 @@
 .messageContainer {
   padding: 24px;
   width: calc(100% - 48px);
+}
+
+.visualizerContainer {
+  height: 100px;
+  width: 100%;
+  display: flex;
+  gap: 3px;
+}
+
+.section {
+  height: 100%;
+  border-radius: var(--radius-table);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-wrap: wrap;
+  padding: 6px;
+}
+
+.labelContainer {
+  background-color: var(--surface);
+  padding: 3px 6px;
+  border-radius: var(--radius-cell);
+}
+
+.label {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.networkId {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.adresses {
+  color: var(--muted);
 }
