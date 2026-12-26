@@ -15,9 +15,9 @@ function IpCell({ ip }: { ip: string }) {
   const lastOctet = ip.slice(lastDot + 1);
 
   return (
-    <td className={`${styles.tableCell} ${styles.mono}`}>
-      <span className={styles.muted}>{prefix}</span>
-      <span className={styles.strong}>{lastOctet}</span>
+    <td className={`${styles.tableCell} ${styles.ip}`}>
+      <span className={styles.ipPrefix}>{prefix}</span>
+      <span className={undefined}>{lastOctet}</span>
     </td>
   );
 }
@@ -28,53 +28,52 @@ export default function DataTable({ data }: IProps) {
       <thead>
         <tr>
           <th className={styles.th}>Subneti</th>
-          <th className={`${styles.th} ${styles.alignRight}`}>Kërkuar</th>
+          <th align="right" className={styles.th}>
+            Kerkuar
+          </th>
           <th className={styles.th}>Prefiksi dhe maska</th>
           <th className={styles.th}>Subnet ID</th>
-          <th className={styles.th}>IP e parë</th>
+          <th className={styles.th}>IP e pare</th>
           <th className={styles.th}>IP e fundit</th>
           <th className={styles.th}>Broadcast ID</th>
-          <th className={`${styles.th} ${styles.alignRight} ${styles.narrow}`}>
-            Hoste të lira
+          <th align="right" className={styles.th}>
+            Hoste te lira
           </th>
         </tr>
       </thead>
       <tbody>
-        {data.map((net) => (
-          <tr key={net.id} className={styles.tableRow}>
-            <td className={styles.tableCell}>
-              <div className={styles.identifiers}>
-                <span
-                  style={{ backgroundColor: net.color || "#808080" }}
-                  className={styles.colorMarker}
-                />
-                <span className={styles.label}>{net.name}</span>
-              </div>
-            </td>
-            <td
-              className={`${styles.tableCell} ${styles.mono} ${styles.alignRight}`}
-            >
-              {net.neededHosts}
-            </td>
-            <td className={`${styles.tableCell} ${styles.mono}`}>
-              <span className={styles.strong}>/{net.rowPrefix}</span>{" "}
-              <span className={styles.muted}>
-                {formAddressFromOctates(
-                  calculateSubnetMaskFromCidr(net.rowPrefix)?.split(".") ?? [],
-                )}
-              </span>
-            </td>
-            <IpCell ip={net.startIp} />
-            <IpCell ip={net.firstRangeIp} />
-            <IpCell ip={net.lastRangeIp} />
-            <IpCell ip={net.broadcastIp} />
-            <td
-              className={`${styles.tableCell} ${styles.mono} ${styles.alignRight}`}
-            >
-              {net.freeHosts}
-            </td>
-          </tr>
-        ))}
+        {data.map((net, index) => {
+          return (
+            <tr key={index} className={`${styles.tableRow}`}>
+              <td className={`${styles.tableCell}`}>
+                <div className={styles.identifiers}>
+                  <div
+                    style={{ backgroundColor: net.color }}
+                    className={styles.colorContainer}
+                  />
+                  <p className={styles.label}>{net.name}</p>
+                </div>
+              </td>
+              <td className={styles.tableCell}>{net.neededHosts}</td>
+              <td className={styles.tableCell}>
+                <div className={styles.maskContainer}>
+                  <p className={styles.prefixLabel}>/{net.rowPrefix}</p>
+                  <p className={styles.subnetmaskLabel}>
+                    {formAddressFromOctates(
+                      calculateSubnetMaskFromCidr(net.rowPrefix)?.split(".") ??
+                        [],
+                    )}
+                  </p>
+                </div>
+              </td>
+              <IpCell ip={net.startIp} />
+              <IpCell ip={net.firstRangeIp} />
+              <IpCell ip={net.lastRangeIp} />
+              <IpCell ip={net.broadcastIp} />
+              <td className={styles.tableCell}>{net.freeHosts}</td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );
