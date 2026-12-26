@@ -5,6 +5,18 @@ import {
   isCidrValid,
 } from "../utils";
 
+// No grey here: the visualizer uses it for free space
+const SUBNET_COLORS = [
+  "#2563eb",
+  "#ea580c",
+  "#16a34a",
+  "#9333ea",
+  "#dc2626",
+  "#0891b2",
+  "#ca8a04",
+  "#db2777",
+];
+
 export type Subnet = {
   id: number;
   name: string;
@@ -80,7 +92,7 @@ const useVisualisationStore = create<VisualisationStore>((set) => ({
       const lastId = s.subnets.at(-1)?.id ?? 0;
       const newSubnet: Subnet = {
         id: lastId + 1,
-        color: "",
+        color: SUBNET_COLORS[lastId % SUBNET_COLORS.length],
         name: "",
         neededHosts: null,
       };

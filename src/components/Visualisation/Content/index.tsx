@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import CustomInput from "../../../shared/CustomInput";
 import useVisualisationStore, {
   type EditData,
@@ -12,6 +12,7 @@ import {
   findSubnettingData,
   isCidrValid,
   isIpAddressValid,
+  isNeededHostsValid,
 } from "../../../utils";
 import TotalVisualizer from "../../../shared/TotalVisualizer";
 import DataTable from "../DataTable";
@@ -27,7 +28,7 @@ export default function Visualisation() {
   const handleSubnetDelete = useVisualisationStore((s) => s.handleSubnetDelete);
   const handleSubnetEdit = useVisualisationStore((s) => s.handleSubnetEdit);
 
-  const [localCidr, setLocalCidr] = useState<string>("");
+  const [localCidr, setLocalCidr] = useState<string>(cidr?.toString() ?? "");
 
   const realNetworkId =
     isIpAddressValid(networkId) && !!cidr
@@ -58,11 +59,15 @@ export default function Visualisation() {
     }
   };
 
-  useEffect(() => {
-    if (isCidrValid(Number(localCidr))) {
-      handleCidr(Number(localCidr));
-    }
-  }, [localCidr, handleCidr]);
+  // An invalid or empty mask clears the stored one, so no stale result is shown
+  const handleCidrChange = (value: string) => {
+    setLocalCidr(value);
+    handleCidr(isCidrValid(Number(value)) ? Number(value) : null);
+  };
+
+  const hasInvalidHosts = subnets.some(
+    (item) => item.neededHosts !== null && !isNeededHostsValid(item.neededHosts),
+  );
 
   const { tableData, localError } = useMemo(() => {
     const composedSubetData: VisualizationTableData[] = [];
@@ -76,7 +81,7 @@ export default function Visualisation() {
     let firstUnallocated: { subnet: Subnet; hostBits: number } | null = null;
 
     const sortedSubnets = subnets
-      .filter((item) => Number(item.neededHosts) > 0)
+      .filter((item) => isNeededHostsValid(item.neededHosts))
       .sort((a, b) => Number(b.neededHosts) - Number(a.neededHosts));
 
     for (const item of sortedSubnets) {
@@ -143,7 +148,7 @@ export default function Visualisation() {
               min={1}
               max={32}
               value={localCidr}
-              onChange={(e) => setLocalCidr(e.target.value)}
+              onChange={(e) => handleCidrChange(e.target.value)}
               label="Maska"
               placeholder="/CIDR"
               containerClassname={styles.mainInputNumber}
@@ -153,6 +158,16 @@ export default function Visualisation() {
             <p className={styles.networkIdHelper}>
               Adresa e shenuar eshte adrese hosti, ka Network ID {realNetworkId}
               /{cidr}
+            </p>
+          )}
+          {localCidr !== "" && cidr === null && (
+            <p className={styles.networkIdHelper}>
+              Maska duhet te jete numer i plote nga 1 deri ne 32
+            </p>
+          )}
+          {hasInvalidHosts && (
+            <p className={styles.networkIdHelper}>
+              Numri i hosteve duhet te jete numer i plote me i madh se 0
             </p>
           )}
           {localError && (
@@ -212,14 +227,14 @@ export default function Visualisation() {
                     value={subnet.neededHosts ?? ""}
                     type="number"
                     placeholder="Numri i hosteve"
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, "");
+                    onChange={(e) =>
                       handleSubnetActions("edit", {
                         id: subnet.id,
                         key: "neededHosts",
-                        value: digits.length > 0 ? Number(digits) : null,
-                      });
-                    }}
+                        value:
+                          e.target.value === "" ? null : Number(e.target.value),
+                      })
+                    }
                     containerClassname={styles.hostInput}
                   />
                   <div

@@ -269,6 +269,9 @@ export const findBorrowedBitsAndSubnetNumber = (
   };
 };
 
+export const isNeededHostsValid = (value: number | null): value is number =>
+  value !== null && Number.isInteger(value) && value >= 1;
+
 // Smallest number of host bits whose block fits the hosts plus the network and broadcast addresses
 export const findHostBits = (neededHosts: number): number => {
   let hostBits = 2;

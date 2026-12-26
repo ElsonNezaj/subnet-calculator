@@ -4,7 +4,11 @@ import {
   type VisualizationTableData,
 } from "../../store/useVisualisationStore";
 import { useMemo } from "react";
-import { findHostBits, isIpAddressValid } from "../../utils";
+import {
+  findHostBits,
+  isIpAddressValid,
+  isNeededHostsValid,
+} from "../../utils";
 
 type IProps = {
   subnets: Subnet[];
@@ -24,9 +28,8 @@ export default function TotalVisualizer({
     let totalNumber = 0;
 
     subnets.forEach((subnet) => {
-      const neededHosts = Number(subnet.neededHosts);
-      if (neededHosts > 0) {
-        totalNumber = totalNumber + 2 ** findHostBits(neededHosts);
+      if (isNeededHostsValid(subnet.neededHosts)) {
+        totalNumber = totalNumber + 2 ** findHostBits(subnet.neededHosts);
       }
     });
 
@@ -55,7 +58,7 @@ export default function TotalVisualizer({
             Vendosni nje Network ID te vlefshem
           </p>
         </div>
-      ) : subnets.length > 0 ? (
+      ) : requiredAddresses > 0 ? (
         <>
           {requiredAddresses <= maxHostAvailable ? (
             <div className={styles.successMessageContainer}>
@@ -79,7 +82,11 @@ export default function TotalVisualizer({
         </>
       ) : (
         <div className={styles.messageContainer}>
-          <p className={styles.missingMessage}>Vendosni te pakten 1 subnet</p>
+          <p className={styles.missingMessage}>
+            {subnets.length > 0
+              ? "Vendosni numrin e hosteve per te pakten 1 subnet"
+              : "Vendosni te pakten 1 subnet"}
+          </p>
         </div>
       )}
 
@@ -96,6 +103,7 @@ export default function TotalVisualizer({
               return (
                 <div
                   key={subnet.id}
+                  title={`${subnet.name} /${subnet.rowPrefix}`.trim()}
                   style={{
                     backgroundColor: subnet.color,
                     width: ` ${(2 ** (32 - subnet.rowPrefix) / maxHostAvailable) * 100}%`,
@@ -110,17 +118,22 @@ export default function TotalVisualizer({
                 </div>
               );
           })}
-          <div
-            style={{
-              backgroundColor: "grey",
-              width: ` ${(availableAddresses / maxHostAvailable) * 100}%`,
-            }}
-            className={styles.section}
-          >
-            <div className={styles.labelContainer}>
-              <p className={styles.label}>E lire, {availableAddresses} adresa</p>
+          {availableAddresses > 0 && (
+            <div
+              title={`E lire, ${availableAddresses} adresa`}
+              style={{
+                backgroundColor: "grey",
+                width: ` ${(availableAddresses / maxHostAvailable) * 100}%`,
+              }}
+              className={styles.section}
+            >
+              <div className={styles.labelContainer}>
+                <p className={styles.label}>
+                  E lire, {availableAddresses} adresa
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
