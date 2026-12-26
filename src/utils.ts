@@ -269,6 +269,15 @@ export const findBorrowedBitsAndSubnetNumber = (
   };
 };
 
+// Smallest number of host bits whose block fits the hosts plus the network and broadcast addresses
+export const findHostBits = (neededHosts: number): number => {
+  let hostBits = 2;
+  while (2 ** hostBits - 2 < neededHosts) {
+    hostBits++;
+  }
+  return hostBits;
+};
+
 export const findIpType = (ipAddress: string) => {
   const parsedIpAddress = parseInt(
     ipAddress

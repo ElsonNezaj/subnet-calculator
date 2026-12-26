@@ -3,11 +3,11 @@ import CustomInput from "../../../shared/CustomInput";
 import useVisualisationStore, {
   type EditData,
   type Subnet,
+  type VisualizationTableData,
 } from "../../../store/useVisualisationStore";
 import styles from "./styles.module.scss";
 import {
-  convertDecimalToBinary,
-  findBroadCastIdFromNetworkId,
+  findHostBits,
   findNetworkIdBroadCastId,
   findSubnettingData,
   isCidrValid,
@@ -20,7 +20,6 @@ export default function Visualisation() {
   const networkId = useVisualisationStore((s) => s.networkId);
   const cidr = useVisualisationStore((s) => s.cidr);
   const subnets = useVisualisationStore((s) => s.subnets);
-  const subnetmask = useVisualisationStore((s) => s.subnetMask);
 
   const handleNetworkId = useVisualisationStore((s) => s.handleNetworkId);
   const handleCidr = useVisualisationStore((s) => s.handleCidr);
@@ -38,14 +37,6 @@ export default function Visualisation() {
   const isValidNetworkId = realNetworkId === networkId;
 
   const handleNetworkIdChange = (value: string) => [handleNetworkId(value)];
-  const broadcastId = findBroadCastIdFromNetworkId(networkId, subnetmask);
-  const broadCastValue = parseInt(
-    broadcastId
-      .split(".")
-      .map((item) => convertDecimalToBinary(Number(item)))
-      .join(""),
-    2,
-  );
 
   const handleSubnetActions = (type: string, data?: number | EditData) => {
     switch (type) {
@@ -73,45 +64,61 @@ export default function Visualisation() {
     }
   }, [localCidr, handleCidr]);
 
-  const tableData = useMemo(() => {
+  const { tableData, localError } = useMemo(() => {
+    const composedSubetData: VisualizationTableData[] = [];
+    if (!cidr || !isIpAddressValid(realNetworkId)) {
+      return { tableData: composedSubetData, localError: null };
+    }
+
+    const totalAddresses = 2 ** (32 - cidr);
+    let freeAddresses = totalAddresses;
     let startIP = realNetworkId;
-    const composedSubetData = [];
-    for (const item of subnets) {
-      let h = 2;
-      while (2 ** h - 2 < Number(item.neededHosts)) {
-        if (h > 32 - Number(cidr)) {
-          // THROW ERROR //
-          break;
-        }
-        h = h + 1;
-      }
-      const newSubnetPrefix = 32 - h;
-      const freeHosts = 2 ** h - Number(item.neededHosts) - 2;
-      const rowData = findSubnettingData(startIP, h);
-      const rowBroadcastValue = parseInt(
-        rowData.broadcastIp
-          .split(".")
-          .map((part) => convertDecimalToBinary(Number(part)))
-          .join(""),
-        2,
-      );
-      if (rowBroadcastValue > broadCastValue) {
-        // THROW ERROR //
+    let firstUnallocated: { subnet: Subnet; hostBits: number } | null = null;
+
+    const sortedSubnets = subnets
+      .filter((item) => Number(item.neededHosts) > 0)
+      .sort((a, b) => Number(b.neededHosts) - Number(a.neededHosts));
+
+    for (const item of sortedSubnets) {
+      const h = findHostBits(Number(item.neededHosts));
+      const blockSize = 2 ** h;
+      // Same as the row's broadcast ID passing the network's broadcast ID
+      if (blockSize > freeAddresses) {
+        firstUnallocated ??= { subnet: item, hostBits: h };
         continue;
       }
+      const rowData = findSubnettingData(startIP, h);
       startIP = rowData.nextStartIp;
+      freeAddresses -= blockSize;
       composedSubetData.push({
         ...rowData,
-        rowPrefix: newSubnetPrefix,
-        freeHosts: freeHosts,
+        rowPrefix: 32 - h,
+        freeHosts: blockSize - Number(item.neededHosts) - 2,
         neededHosts: item.neededHosts,
         id: item.id,
         color: item.color,
         name: item.name,
       });
     }
-    return composedSubetData;
-  }, [subnets, cidr, realNetworkId, broadCastValue]);
+
+    let localError: { errorType: string; errorMessage: string } | null = null;
+    if (firstUnallocated) {
+      const { subnet, hostBits } = firstUnallocated;
+      const label = subnet.name ? `Subneti "${subnet.name}": ` : "";
+      const blockSize = 2 ** hostBits;
+      localError =
+        blockSize > totalAddresses
+          ? {
+              errorType: "Subneti eshte me i madh se rrjeti",
+              errorMessage: `${label}${subnet.neededHosts} hoste kerkojne nje bllok me ${blockSize} adresa, por rrjeti /${cidr} ka vetem ${totalAddresses}`,
+            }
+          : {
+              errorType: "Nuk ka adresa te mjaftueshme",
+              errorMessage: `${label}${subnet.neededHosts} hoste kerkojne nje bllok /${32 - hostBits} (${blockSize} adresa), por kane mbetur vetem ${freeAddresses}`,
+            };
+    }
+    return { tableData: composedSubetData, localError };
+  }, [subnets, cidr, realNetworkId]);
 
   return (
     <div className={styles.container}>
@@ -146,6 +153,11 @@ export default function Visualisation() {
             <p className={styles.networkIdHelper}>
               Adresa e shenuar eshte adrese hosti, ka Network ID {realNetworkId}
               /{cidr}
+            </p>
+          )}
+          {localError && (
+            <p className={styles.networkIdHelper}>
+              {localError.errorType}: {localError.errorMessage}
             </p>
           )}
           <div className={styles.helperContainer}>
@@ -228,7 +240,7 @@ export default function Visualisation() {
             </p>
           </div>
         </div>
-        {cidr && (
+        {cidr && !localError && (
           <TotalVisualizer
             cidr={cidr}
             networkId={realNetworkId}
@@ -237,9 +249,11 @@ export default function Visualisation() {
           />
         )}
       </div>
-      <div className={styles.tableContainer}>
-        <DataTable data={tableData} />
-      </div>
+      {tableData.length > 0 && !localError && (
+        <div className={styles.tableContainer}>
+          <DataTable data={tableData} />
+        </div>
+      )}
     </div>
   );
 }

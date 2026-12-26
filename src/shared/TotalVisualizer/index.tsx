@@ -4,6 +4,7 @@ import {
   type VisualizationTableData,
 } from "../../store/useVisualisationStore";
 import { useMemo } from "react";
+import { findHostBits, isIpAddressValid } from "../../utils";
 
 type IProps = {
   subnets: Subnet[];
@@ -18,11 +19,15 @@ export default function TotalVisualizer({
   subnets,
   allocatedSubnets,
 }: IProps) {
-  const totalHostsNeeded = useMemo(() => {
+  // Each subnet takes a whole power-of-2 block, not just the hosts it needs
+  const requiredAddresses = useMemo(() => {
     let totalNumber = 0;
 
     subnets.forEach((subnet) => {
-      totalNumber = totalNumber + (subnet.neededHosts ?? 0);
+      const neededHosts = Number(subnet.neededHosts);
+      if (neededHosts > 0) {
+        totalNumber = totalNumber + 2 ** findHostBits(neededHosts);
+      }
     });
 
     return totalNumber;
@@ -33,31 +38,41 @@ export default function TotalVisualizer({
   }, [cidr]);
 
   const percentageFilled = Number(
-    ((totalHostsNeeded / maxHostAvailable) * 100).toFixed(2),
+    ((requiredAddresses / maxHostAvailable) * 100).toFixed(2),
   );
 
-  const availableHosts = maxHostAvailable - totalHostsNeeded;
+  const allocatedAddresses = allocatedSubnets.reduce(
+    (total, subnet) => total + 2 ** (32 - subnet.rowPrefix),
+    0,
+  );
+  const availableAddresses = maxHostAvailable - allocatedAddresses;
 
   return (
     <div className={styles.container}>
-      {subnets.length > 0 ? (
+      {!isIpAddressValid(networkId) ? (
+        <div className={styles.messageContainer}>
+          <p className={styles.missingMessage}>
+            Vendosni nje Network ID te vlefshem
+          </p>
+        </div>
+      ) : subnets.length > 0 ? (
         <>
-          {percentageFilled <= 100 ? (
+          {requiredAddresses <= maxHostAvailable ? (
             <div className={styles.successMessageContainer}>
               <p className={styles.header}>Ndarja eshte e mundur</p>
               <p className={styles.text}>
-                Perdoren {totalHostsNeeded} nga {maxHostAvailable} adresat e{" "}
+                Perdoren {requiredAddresses} nga {maxHostAvailable} adresat e{" "}
                 {networkId}/{cidr} ({percentageFilled}%). Mbeten{" "}
-                {availableHosts} adresa te lira.
+                {availableAddresses} adresa te lira.
               </p>
             </div>
           ) : (
             <div className={styles.errorMessageContainer}>
               <p className={styles.header}>Ndarja nuk eshte e mundur</p>
               <p className={styles.text}>
-                Kerkesat duan {totalHostsNeeded} adresa, ndersa {networkId}/
+                Kerkesat duan {requiredAddresses} adresa, ndersa {networkId}/
                 {cidr} ka vetem {maxHostAvailable}. Mungojne{" "}
-                {totalHostsNeeded - maxHostAvailable} adresa.
+                {requiredAddresses - maxHostAvailable} adresa.
               </p>
             </div>
           )}
@@ -76,31 +91,34 @@ export default function TotalVisualizer({
           <p className={styles.adresses}>{maxHostAvailable} adresa</p>
         </div>
         <div className={styles.visualizerContainer}>
-          {allocatedSubnets.map((subnet) => (
-            <div
-              key={subnet.id}
-              style={{
-                backgroundColor: subnet.color,
-                width: ` ${(Number(subnet.neededHosts) / maxHostAvailable) * 100}%`,
-              }}
-              className={styles.section}
-            >
-              <div className={styles.labelContainer}>
-                <p className={styles.label}>
-                  {subnet.name}&nbsp;/{subnet.rowPrefix}
-                </p>
-              </div>
-            </div>
-          ))}
+          {allocatedSubnets.map((subnet) => {
+            if (Number(subnet.neededHosts) > 0)
+              return (
+                <div
+                  key={subnet.id}
+                  style={{
+                    backgroundColor: subnet.color,
+                    width: ` ${(2 ** (32 - subnet.rowPrefix) / maxHostAvailable) * 100}%`,
+                  }}
+                  className={styles.section}
+                >
+                  <div className={styles.labelContainer}>
+                    <p className={styles.label}>
+                      {subnet.name}&nbsp;/{subnet.rowPrefix}
+                    </p>
+                  </div>
+                </div>
+              );
+          })}
           <div
             style={{
               backgroundColor: "grey",
-              width: ` ${(availableHosts / maxHostAvailable) * 100}%`,
+              width: ` ${(availableAddresses / maxHostAvailable) * 100}%`,
             }}
             className={styles.section}
           >
             <div className={styles.labelContainer}>
-              <p className={styles.label}>E lire, {availableHosts} adresa</p>
+              <p className={styles.label}>E lire, {availableAddresses} adresa</p>
             </div>
           </div>
         </div>

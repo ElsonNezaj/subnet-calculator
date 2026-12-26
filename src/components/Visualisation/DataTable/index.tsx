@@ -42,38 +42,41 @@ export default function DataTable({ data }: IProps) {
         </tr>
       </thead>
       <tbody>
-        {data.map((net, index) => {
-          return (
-            <tr key={index} className={`${styles.tableRow}`}>
-              <td className={`${styles.tableCell}`}>
-                <div className={styles.identifiers}>
-                  <div
-                    style={{ backgroundColor: net.color }}
-                    className={styles.colorContainer}
-                  />
-                  <p className={styles.label}>{net.name}</p>
-                </div>
-              </td>
-              <td className={styles.tableCell}>{net.neededHosts}</td>
-              <td className={styles.tableCell}>
-                <div className={styles.maskContainer}>
-                  <p className={styles.prefixLabel}>/{net.rowPrefix}</p>
-                  <p className={styles.subnetmaskLabel}>
-                    {formAddressFromOctates(
-                      calculateSubnetMaskFromCidr(net.rowPrefix)?.split(".") ??
-                        [],
-                    )}
-                  </p>
-                </div>
-              </td>
-              <IpCell ip={net.startIp} />
-              <IpCell ip={net.firstRangeIp} />
-              <IpCell ip={net.lastRangeIp} />
-              <IpCell ip={net.broadcastIp} />
-              <td className={styles.tableCell}>{net.freeHosts}</td>
-            </tr>
-          );
-        })}
+        {data
+          .filter((item) => Number(item.neededHosts) > 0)
+          .map((net, index) => {
+            return (
+              <tr key={index} className={`${styles.tableRow}`}>
+                <td className={`${styles.tableCell}`}>
+                  <div className={styles.identifiers}>
+                    <div
+                      style={{ backgroundColor: net.color }}
+                      className={styles.colorContainer}
+                    />
+                    <p className={styles.label}>{net.name}</p>
+                  </div>
+                </td>
+                <td className={styles.tableCell}>{net.neededHosts}</td>
+                <td className={styles.tableCell}>
+                  <div className={styles.maskContainer}>
+                    <p className={styles.prefixLabel}>/{net.rowPrefix}</p>
+                    <p className={styles.subnetmaskLabel}>
+                      {formAddressFromOctates(
+                        calculateSubnetMaskFromCidr(net.rowPrefix)?.split(
+                          ".",
+                        ) ?? [],
+                      )}
+                    </p>
+                  </div>
+                </td>
+                <IpCell ip={net.startIp} />
+                <IpCell ip={net.firstRangeIp} />
+                <IpCell ip={net.lastRangeIp} />
+                <IpCell ip={net.broadcastIp} />
+                <td className={styles.tableCell}>{net.freeHosts}</td>
+              </tr>
+            );
+          })}
       </tbody>
     </table>
   );
