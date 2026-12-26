@@ -14,6 +14,7 @@ import {
   isIpAddressValid,
 } from "../../../utils";
 import TotalVisualizer from "../../../shared/TotalVisualizer";
+import DataTable from "../DataTable";
 
 export default function Visualisation() {
   const networkId = useVisualisationStore((s) => s.networkId);
@@ -235,6 +236,9 @@ export default function Visualisation() {
             allocatedSubnets={tableData}
           />
         )}
+      </div>
+      <div className={styles.tableContainer}>
+        <DataTable data={tableData} />
       </div>
     </div>
   );
